@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
@@ -10,10 +9,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
+  <!-- Prevent flash of wrong theme -->
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('kmart_theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -49,6 +61,11 @@
       color: #1C1C1C;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #0B1120;
+      color: #F1F5F9;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -166,6 +183,18 @@
       pointer-events: none;
       z-index: 9998;
     }
+
+    /* Dark Mode Smooth Surface Overrides for dynamically rendered items */
+    html.dark .bg-surface {
+      background-color: #111827;
+      border-color: #1F2937;
+    }
+    html.dark .text-ink {
+      color: #F1F5F9;
+    }
+    html.dark .text-sub {
+      color: #94A3B8;
+    }
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-kmart-yellow selection:text-kmart-ink">
@@ -177,46 +206,44 @@
   <div id="toastContainer" class="fixed top-20 right-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
   <!-- =========================================================
-       STICKY SMART HEADER
+       STICKY SMART HEADER (Mobile-First, Zero Collision)
   ========================================================= -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors">
     <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <!-- Top Row: Brand Logo + Desktop Location + Desktop Search + Actions -->
       <div class="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
 
-        <!-- Brand Logo + Location Selector -->
-        <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+        <!-- Brand Logo + Desktop Location Selector -->
+        <div class="flex items-center gap-3 sm:gap-5 min-w-0 shrink-0">
           <!-- Custom K-Mart SVG Brand Logo -->
           <a href="#top" onclick="resetToAll()" class="flex items-center gap-2 shrink-0 group">
-            <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-kmart-yellow flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <svg width="28" height="28" class="w-7 h-7 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Bag Body -->
+            <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-kmart-yellow flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+              <svg width="26" height="26" class="w-6 h-6 sm:w-7 sm:h-7 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M7 12.5C7 11.1193 8.11929 10 9.5 10H26.5C27.8807 10 29 11.1193 29 12.5V27C29 29.2091 27.2091 31 25 31H11C8.79086 31 7 29.2091 7 27V12.5Z" fill="#0C831F"/>
-                <!-- Bag Handle -->
                 <path d="M13 10V8.5C13 5.73858 15.2386 3.5 18 3.5C20.7614 3.5 23 5.73858 23 8.5V10" stroke="#1C1C1C" stroke-width="2.6" stroke-linecap="round"/>
-                <!-- Lightning Bolt -->
                 <path d="M19.5 13.5L13.5 21.2H18L16.5 27.5L22.8 19.5H18.2L19.5 13.5Z" fill="#F8CB46"/>
               </svg>
             </div>
             <div class="leading-none">
-              <div class="font-display font-bold text-lg sm:text-xl tracking-tight text-kmart-ink">
+              <div class="font-display font-bold text-lg sm:text-xl tracking-tight text-kmart-ink dark:text-white">
                 K-<span class="text-kmart-green">MART</span>
               </div>
-              <div class="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded bg-kmart-yellow/30 text-[9px] sm:text-[10px] font-extrabold text-kmart-ink tracking-wider uppercase">
+              <div class="hidden sm:inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded bg-kmart-yellow/30 dark:bg-kmart-yellow/20 text-[9px] sm:text-[10px] font-extrabold text-kmart-ink dark:text-kmart-yellow tracking-wider uppercase">
                 ⚡ 10-Min Express
               </div>
             </div>
           </a>
 
-          <!-- Divider -->
-          <div class="hidden md:block h-9 w-px bg-slate-200"></div>
+          <!-- Divider (Desktop Only) -->
+          <div class="hidden md:block h-9 w-px bg-slate-200 dark:bg-slate-700"></div>
 
-          <!-- Interactive Delivery Location Trigger -->
-          <button onclick="openLocationModal()" class="text-left min-w-0 group py-1 px-2 -mx-2 rounded-xl hover:bg-slate-100 transition-colors btn-press">
-            <div class="flex items-center gap-1 text-xs sm:text-sm font-extrabold text-kmart-ink leading-tight">
+          <!-- Desktop Interactive Delivery Location Trigger -->
+          <button onclick="openLocationModal()" class="hidden md:block text-left min-w-0 group py-1 px-2 -mx-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors btn-press">
+            <div class="flex items-center gap-1 text-xs sm:text-sm font-extrabold text-kmart-ink dark:text-white leading-tight">
               <span class="text-kmart-green">⚡</span>
               <span>Delivery in <span id="headerEta">10 minutes</span></span>
             </div>
-            <div class="flex items-center gap-1 text-[11px] sm:text-xs text-slate-500 truncate max-w-[140px] sm:max-w-[210px] md:max-w-[240px]">
+            <div class="flex items-center gap-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate max-w-[210px] lg:max-w-[240px]">
               <span id="headerLocation" class="truncate">Misrod, Hoshangabad Rd, Bhopal</span>
               <svg width="14" height="14" class="w-3.5 h-3.5 shrink-0 text-slate-400 group-hover:text-kmart-green transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
             </div>
@@ -232,9 +259,8 @@
               type="text"
               autocomplete="off"
               oninput="handleSearch(this.value)"
-              class="w-full h-11 pl-11 pr-9 rounded-xl bg-slate-100/90 border border-slate-200/80 text-sm font-medium text-kmart-ink focus:bg-white focus:border-kmart-green focus:ring-2 focus:ring-kmart-green/15 outline-none transition-all"
+              class="w-full h-11 pl-11 pr-9 rounded-xl bg-slate-100/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sm font-medium text-kmart-ink dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green focus:ring-2 focus:ring-kmart-green/15 outline-none transition-all"
             />
-            <!-- Animated Placeholder Overlay -->
             <div id="desktopPlaceholder" class="search-placeholder-wrap absolute left-11 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">
               <div class="search-placeholder-list flex flex-col">
                 <span class="h-[22px] leading-[22px]">Search "amul milk"</span>
@@ -245,34 +271,54 @@
                 <span class="h-[22px] leading-[22px]">Search "basmati rice"</span>
               </div>
             </div>
-            <!-- Clear Search Button -->
-            <button id="desktopClearSearch" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold">✕</button>
+            <button id="desktopClearSearch" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 flex items-center justify-center text-xs font-bold">✕</button>
           </div>
         </div>
 
-        <!-- Right Action Buttons -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Right Action Buttons (Cleanly spaced on Mobile & Desktop) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Theme Toggle (Light / Dark Mode) -->
+          <button onclick="toggleTheme()" id="themeToggleBtn" aria-label="Toggle dark mode" title="Switch Light / Dark Mode" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors btn-press">
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="iconMoon" width="18" height="18" class="w-[18px] h-[18px] sm:w-5 sm:h-5 block dark:hidden shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="iconSun" width="18" height="18" class="w-[18px] h-[18px] sm:w-5 sm:h-5 hidden dark:block shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+
           <!-- Saved / Wishlist Button -->
-          <button onclick="toggleSavedFilter()" id="headerWishlistBtn" title="Saved Items" class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-500 transition-colors btn-press">
-            <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-            <span id="wishlistCountBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          <button onclick="toggleSavedFilter()" id="headerWishlistBtn" title="Saved Items" class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-700 dark:text-slate-200 hover:text-rose-500 transition-colors btn-press">
+            <svg width="18" height="18" class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            <span id="wishlistCountBadge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
           </button>
 
           <!-- My Orders Button -->
-          <button onclick="openOrdersModal()" class="relative flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-bold transition-colors btn-press">
-            <svg width="18" height="18" class="w-4 h-4 sm:w-[18px] sm:h-[18px] text-kmart-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <button onclick="openOrdersModal()" title="My Orders" class="relative flex items-center gap-1.5 p-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-colors btn-press">
+            <svg width="18" height="18" class="w-[18px] h-[18px] text-kmart-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
             <span class="hidden sm:inline">Orders</span>
-            <span id="ordersCountBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-kmart-green text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            <span id="ordersCountBadge" class="hidden absolute sm:static -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-kmart-green text-white text-[10px] font-bold flex items-center justify-center">0</span>
           </button>
 
           <!-- Animated Emerald Cart Button -->
-          <button id="headerCartBtn" onclick="openCartDrawer()" class="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-kmart-green hover:bg-kmart-greenDark text-white shadow-sm transition-all btn-press">
-            <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <button id="headerCartBtn" onclick="openCartDrawer()" class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-kmart-green hover:bg-kmart-greenDark text-white shadow-sm transition-all btn-press">
+            <svg width="18" height="18" class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             <div id="headerCartText" class="text-left leading-tight">
-              <div class="text-xs sm:text-sm font-extrabold">My Cart</div>
+              <div class="text-xs sm:text-sm font-extrabold hidden sm:block">My Cart</div>
             </div>
           </button>
         </div>
+      </div>
+
+      <!-- Mobile Location Bar (Dedicated Clean Row — Zero Collision) -->
+      <div class="md:hidden pb-2">
+        <button onclick="openLocationModal()" class="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 text-left btn-press">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-1.5 py-0.5 rounded bg-kmart-yellow/35 dark:bg-kmart-yellow/20 text-[10px] font-extrabold text-kmart-ink dark:text-kmart-yellow shrink-0">
+              ⚡ <span id="mobileHeaderEta">10 mins</span>
+            </span>
+            <span id="mobileHeaderLocation" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">Misrod, Hoshangabad Rd, Bhopal</span>
+          </div>
+          <svg width="14" height="14" class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+        </button>
       </div>
 
       <!-- Mobile Animated Search Bar -->
@@ -284,7 +330,7 @@
             type="text"
             autocomplete="off"
             oninput="handleSearch(this.value)"
-            class="w-full h-10 pl-10 pr-9 rounded-xl bg-slate-100 border border-slate-200/80 text-sm font-medium text-kmart-ink focus:bg-white focus:border-kmart-green outline-none transition-all"
+            class="w-full h-10 pl-10 pr-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-sm font-medium text-kmart-ink dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green outline-none transition-all"
           />
           <div id="mobilePlaceholder" class="search-placeholder-wrap absolute left-10 top-1/2 -translate-y-1/2 text-xs sm:text-sm text-slate-400 font-medium">
             <div class="search-placeholder-list flex flex-col">
@@ -296,7 +342,7 @@
               <span class="h-[22px] leading-[22px]">Search "basmati rice"</span>
             </div>
           </div>
-          <button id="mobileClearSearch" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">✕</button>
+          <button id="mobileClearSearch" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 flex items-center justify-center text-xs font-bold">✕</button>
         </div>
       </div>
     </div>
@@ -309,7 +355,6 @@
 
     <!-- HERO EXPRESS BANNER -->
     <section class="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2E13] via-[#0C831F] to-[#149A2B] text-white p-5 sm:p-8 lg:p-10 shadow-lg mb-5">
-      <!-- Ambient Floating Shapes -->
       <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-kmart-yellow/20 blur-2xl animate-float-slow pointer-events-none"></div>
       <div class="absolute bottom-0 right-1/4 w-40 h-40 rounded-full bg-emerald-300/15 blur-2xl animate-float-delayed pointer-events-none"></div>
 
@@ -377,7 +422,7 @@
     <!-- VISUAL CATEGORY GRID -->
     <section class="reveal mb-6">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="font-display font-bold text-base sm:text-lg text-kmart-ink">Shop by Category</h2>
+        <h2 class="font-display font-bold text-base sm:text-lg text-kmart-ink dark:text-white">Shop by Category</h2>
         <span class="text-[11px] sm:text-xs font-semibold text-kmart-green">9 Aisles • Instant Filter</span>
       </div>
       <div id="categoryStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
@@ -387,28 +432,28 @@
 
     <!-- TRENDING SEARCH CHIPS + QUICK FILTERS & SORT -->
     <section id="catalogSection" class="reveal mb-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-card">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-card transition-colors">
         <!-- Filter Pills -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <span class="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1">Filters:</span>
-          <button onclick="toggleQuickFilter('under99')" id="filter-under99" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-kmart-green transition-all shrink-0 btn-press">
+          <button onclick="toggleQuickFilter('under99')" id="filter-under99" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-kmart-green transition-all shrink-0 btn-press">
             Under ₹99
           </button>
-          <button onclick="toggleQuickFilter('bestseller')" id="filter-bestseller" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-kmart-green transition-all shrink-0 btn-press">
+          <button onclick="toggleQuickFilter('bestseller')" id="filter-bestseller" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-kmart-green transition-all shrink-0 btn-press">
             ⭐ Best Sellers
           </button>
-          <button onclick="toggleQuickFilter('discount20')" id="filter-discount20" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-kmart-green transition-all shrink-0 btn-press">
+          <button onclick="toggleQuickFilter('discount20')" id="filter-discount20" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-kmart-green transition-all shrink-0 btn-press">
             🔥 20%+ OFF
           </button>
-          <button onclick="toggleQuickFilter('saved')" id="filter-saved" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-400 transition-all shrink-0 btn-press">
+          <button onclick="toggleQuickFilter('saved')" id="filter-saved" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-rose-400 transition-all shrink-0 btn-press">
             ♥ Saved
           </button>
         </div>
 
         <!-- Sort + Result Count -->
         <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
-          <span id="productCountLabel" class="text-xs font-semibold text-slate-500">Showing 24 items</span>
-          <select id="sortSelect" onchange="handleSort(this.value)" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-kmart-ink outline-none focus:border-kmart-green cursor-pointer">
+          <span id="productCountLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Showing 24 items</span>
+          <select id="sortSelect" onchange="handleSort(this.value)" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-kmart-ink dark:text-white outline-none focus:border-kmart-green cursor-pointer">
             <option value="relevance">Sort: Relevance</option>
             <option value="price-asc">Price: Low to High</option>
             <option value="price-desc">Price: High to Low</option>
@@ -420,12 +465,12 @@
       <!-- Trending Quick Search Chips -->
       <div class="flex items-center gap-2 mt-2.5 overflow-x-auto no-scrollbar">
         <span class="text-[11px] font-bold text-slate-400 shrink-0">Trending:</span>
-        <button onclick="quickSearch('Milk')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Amul Milk</button>
-        <button onclick="quickSearch('Atta')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Aashirvaad Atta</button>
-        <button onclick="quickSearch('Paneer')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Fresh Paneer</button>
-        <button onclick="quickSearch('Chips')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Lay's Chips</button>
-        <button onclick="quickSearch('Maggi')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Maggi</button>
-        <button onclick="quickSearch('Ghee')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Cow Ghee</button>
+        <button onclick="quickSearch('Milk')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Amul Milk</button>
+        <button onclick="quickSearch('Atta')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Aashirvaad Atta</button>
+        <button onclick="quickSearch('Paneer')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Fresh Paneer</button>
+        <button onclick="quickSearch('Chips')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Lay's Chips</button>
+        <button onclick="quickSearch('Maggi')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Maggi</button>
+        <button onclick="quickSearch('Ghee')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Cow Ghee</button>
       </div>
     </section>
 
@@ -436,10 +481,10 @@
       </div>
 
       <!-- Empty Search State -->
-      <div id="emptyCatalogState" class="hidden text-center py-14 bg-white rounded-3xl border border-slate-200/80">
+      <div id="emptyCatalogState" class="hidden text-center py-14 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800">
         <div class="text-4xl mb-3">🔍</div>
-        <h3 class="font-display font-bold text-lg text-kmart-ink mb-1">No matching items found</h3>
-        <p class="text-xs sm:text-sm text-slate-500 mb-4">Try clearing your filters or searching for another grocery item.</p>
+        <h3 class="font-display font-bold text-lg text-kmart-ink dark:text-white mb-1">No matching items found</h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">Try clearing your filters or searching for another grocery item.</p>
         <button onclick="resetToAll()" class="px-5 py-2.5 rounded-xl bg-kmart-green text-white text-xs sm:text-sm font-bold hover:bg-kmart-greenDark transition-colors btn-press">
           Show All 24 Items
         </button>
@@ -448,57 +493,57 @@
 
     <!-- WHY BHOPAL SHOPS AT K-MART -->
     <section class="reveal grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-10">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-kmart-greenLight text-kmart-green flex items-center justify-center text-lg shrink-0">⚡</div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-card flex items-start gap-3 transition-colors">
+        <div class="w-10 h-10 rounded-xl bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green flex items-center justify-center text-lg shrink-0">⚡</div>
         <div>
-          <div class="font-bold text-xs sm:text-sm text-kmart-ink">10-Min Delivery</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Dispatched immediately from our Misrod hub.</div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink dark:text-white">10-Min Delivery</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Dispatched immediately from our Misrod hub.</div>
         </div>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">🏷️</div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-card flex items-start gap-3 transition-colors">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0">🏷️</div>
         <div>
-          <div class="font-bold text-xs sm:text-sm text-kmart-ink">Below-MRP Prices</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Everyday supermarket savings on top brands.</div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink dark:text-white">Below-MRP Prices</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Everyday supermarket savings on top brands.</div>
         </div>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0">🥬</div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-card flex items-start gap-3 transition-colors">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">🥬</div>
         <div>
-          <div class="font-bold text-xs sm:text-sm text-kmart-ink">Farm Fresh Daily</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Temperature-controlled dairy & veggies.</div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink dark:text-white">Farm Fresh Daily</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Temperature-controlled dairy & veggies.</div>
         </div>
       </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">🔄</div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-800 shadow-card flex items-start gap-3 transition-colors">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shrink-0">🔄</div>
         <div>
-          <div class="font-bold text-xs sm:text-sm text-kmart-ink">Instant Replacement</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">No-questions-asked doorstep quality guarantee.</div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink dark:text-white">Instant Replacement</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">No-questions-asked doorstep quality guarantee.</div>
         </div>
       </div>
     </section>
 
     <!-- FOOTER -->
-    <footer class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-card">
+    <footer class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-card transition-colors">
       <div class="grid md:grid-cols-3 gap-6 items-center">
         <div>
           <div class="flex items-center gap-2 mb-2">
             <div class="w-8 h-8 rounded-xl bg-kmart-yellow flex items-center justify-center font-display font-bold text-kmart-green text-sm">K</div>
-            <span class="font-display font-bold text-lg text-kmart-ink">K-<span class="text-kmart-green">MART</span></span>
+            <span class="font-display font-bold text-lg text-kmart-ink dark:text-white">K-<span class="text-kmart-green">MART</span></span>
           </div>
-          <p class="text-xs text-slate-500 leading-relaxed">
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Misrod & Hoshangabad Road, Bhopal, Madhya Pradesh • Open Daily: 7:00 AM – 11:30 PM • 100% Genuine Groceries.
           </p>
         </div>
 
         <div class="flex flex-wrap gap-2 md:justify-center">
-          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">✓ FSSAI Certified Hub</span>
-          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">✓ Cold-Chain Dairy</span>
-          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">✓ UPI & COD</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200">✓ FSSAI Certified Hub</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200">✓ Cold-Chain Dairy</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200">✓ UPI & COD</span>
         </div>
 
         <div class="md:text-right">
-          <button onclick="openBulkModal()" class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-kmart-ink hover:bg-slate-800 text-white text-xs font-bold transition-colors btn-press">
+          <button onclick="openBulkModal()" class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-kmart-ink dark:bg-kmart-yellow dark:text-kmart-ink hover:bg-slate-800 dark:hover:bg-kmart-yellowDark text-white text-xs font-bold transition-colors btn-press">
             🏢 Society / Bulk Order Request
           </button>
           <div class="text-[11px] text-slate-400 mt-2">© 2026 K-Mart Express Bhopal. All rights reserved.</div>
@@ -533,27 +578,25 @@
        SLIDE-OVER CART & CHECKOUT DRAWER
   ========================================================= -->
   <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
-    <!-- Backdrop -->
     <div onclick="closeCartDrawer()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
 
-    <!-- Drawer Panel -->
-    <div class="drawer-panel absolute top-0 right-0 h-full w-full max-w-md bg-[#F4F6FB] shadow-2xl flex flex-col">
+    <div class="drawer-panel absolute top-0 right-0 h-full w-full max-w-md bg-[#F4F6FB] dark:bg-slate-950 shadow-2xl flex flex-col">
       <!-- Drawer Header -->
-      <div class="bg-white px-4 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+      <div class="bg-white dark:bg-slate-900 px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
         <div>
-          <h2 class="font-display font-bold text-lg text-kmart-ink leading-tight">My Cart</h2>
+          <h2 class="font-display font-bold text-lg text-kmart-ink dark:text-white leading-tight">My Cart</h2>
           <p class="text-[11px] font-semibold text-kmart-green">⚡ <span id="drawerEtaText">Delivery in 10 minutes</span></p>
         </div>
-        <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold btn-press">✕</button>
+        <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold btn-press">✕</button>
       </div>
 
       <!-- Free Delivery Progress Bar -->
-      <div id="freeDeliveryBanner" class="bg-white px-4 py-2.5 border-b border-slate-200 shrink-0">
+      <div id="freeDeliveryBanner" class="bg-white dark:bg-slate-900 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-          <span id="freeDeliveryText" class="text-slate-700">Add ₹199 more for FREE Express Delivery</span>
+          <span id="freeDeliveryText" class="text-slate-700 dark:text-slate-200">Add ₹199 more for FREE Express Delivery</span>
           <span id="freeDeliveryPct" class="text-kmart-green">0%</span>
         </div>
-        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
           <div id="freeDeliveryBar" class="h-full bg-kmart-green rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
       </div>
@@ -561,10 +604,10 @@
       <!-- Scrollable Cart Body -->
       <div id="cartDrawerBody" class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
         <!-- Empty Cart State -->
-        <div id="emptyCartView" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200/80 px-4">
+        <div id="emptyCartView" class="hidden text-center py-14 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-4">
           <div class="text-5xl mb-3">🛒</div>
-          <h3 class="font-display font-bold text-lg text-kmart-ink mb-1">Your cart is empty</h3>
-          <p class="text-xs text-slate-500 mb-5">Add fresh groceries and get them delivered in 10 minutes.</p>
+          <h3 class="font-display font-bold text-lg text-kmart-ink dark:text-white mb-1">Your cart is empty</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Add fresh groceries and get them delivered in 10 minutes.</p>
           <button onclick="closeCartDrawer(); applyQuickFilter('bestseller')" class="px-5 py-2.5 rounded-xl bg-kmart-green text-white text-xs font-extrabold hover:bg-kmart-greenDark btn-press">
             Browse Best Sellers
           </button>
@@ -572,130 +615,117 @@
 
         <!-- Populated Cart Content -->
         <div id="filledCartView" class="space-y-3.5">
-          <!-- Total Savings Strip -->
-          <div id="cartSavingsBanner" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold">
+          <div id="cartSavingsBanner" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
             <span>🎉 Your total savings on this order</span>
             <span id="cartTotalSavingsAmount" class="font-display font-bold text-sm">₹0</span>
           </div>
 
-          <!-- Cart Items List -->
-          <div id="cartItemsList" class="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
-            <!-- JS renders items here -->
+          <div id="cartItemsList" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden"></div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink dark:text-white mb-2.5">Before you checkout ✨</div>
+            <div id="upsellStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
           </div>
 
-          <!-- Before You Checkout (Upsell Strip) -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
-            <div class="text-xs font-extrabold text-kmart-ink mb-2.5">Before you checkout ✨</div>
-            <div id="upsellStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-              <!-- JS renders upsell items -->
-            </div>
-          </div>
-
-          <!-- Promo Code Section -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
-            <div class="text-xs font-extrabold text-kmart-ink mb-2">Coupons & Offers</div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink dark:text-white mb-2">Coupons & Offers</div>
             <div class="flex gap-2 mb-2.5">
-              <input id="couponInput" type="text" placeholder="Enter code (e.g. KMART10)" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold uppercase outline-none focus:bg-white focus:border-kmart-green" />
-              <button onclick="applyCouponFromInput()" class="px-4 py-2 rounded-xl bg-kmart-ink text-white text-xs font-bold hover:bg-slate-800 btn-press">Apply</button>
+              <input id="couponInput" type="text" placeholder="Enter code (e.g. KMART10)" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green" />
+              <button onclick="applyCouponFromInput()" class="px-4 py-2 rounded-xl bg-kmart-ink dark:bg-kmart-yellow dark:text-kmart-ink text-white text-xs font-bold hover:bg-slate-800 btn-press">Apply</button>
             </div>
-            <div id="appliedCouponBadge" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-2">
+            <div id="appliedCouponBadge" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold mb-2">
               <span id="appliedCouponText">KMART10 applied!</span>
-              <button onclick="removeCoupon()" class="text-rose-600 hover:underline font-extrabold">Remove</button>
+              <button onclick="removeCoupon()" class="text-rose-600 dark:text-rose-400 hover:underline font-extrabold">Remove</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="applyCoupon('KMART10')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 hover:bg-amber-100 btn-press">KMART10 (10% OFF)</button>
-              <button onclick="applyCoupon('FIRST50')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 hover:bg-amber-100 btn-press">FIRST50 (₹50 OFF ≥₹399)</button>
-              <button onclick="applyCoupon('FREEDEL')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 hover:bg-amber-100 btn-press">FREEDEL (Free Delivery)</button>
+              <button onclick="applyCoupon('KMART10')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 btn-press">KMART10 (10% OFF)</button>
+              <button onclick="applyCoupon('FIRST50')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 btn-press">FIRST50 (₹50 OFF ≥₹399)</button>
+              <button onclick="applyCoupon('FREEDEL')" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 btn-press">FREEDEL (Free Delivery)</button>
             </div>
           </div>
 
-          <!-- Fulfillment Toggle -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
-            <div class="text-xs font-extrabold text-kmart-ink mb-2">Fulfillment Mode</div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink dark:text-white mb-2">Fulfillment Mode</div>
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="setFulfillment('delivery')" id="fulfill-delivery" class="py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-xs font-extrabold text-center transition-all btn-press">
+              <button onclick="setFulfillment('delivery')" id="fulfill-delivery" class="py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green text-xs font-extrabold text-center transition-all btn-press">
                 ⚡ 10-Min Delivery
               </button>
-              <button onclick="setFulfillment('pickup')" id="fulfill-pickup" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold text-center transition-all btn-press">
+              <button onclick="setFulfillment('pickup')" id="fulfill-pickup" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold text-center transition-all btn-press">
                 🏪 Store Pickup (5m)
               </button>
             </div>
           </div>
 
-          <!-- Delivery Partner Tip -->
-          <div id="tipSection" class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+          <div id="tipSection" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5">
             <div class="flex items-center justify-between mb-1">
-              <div class="text-xs font-extrabold text-kmart-ink">Tip your delivery partner</div>
+              <div class="text-xs font-extrabold text-kmart-ink dark:text-white">Tip your delivery partner</div>
               <span class="text-[10px] font-bold text-kmart-green">100% goes to partner</span>
             </div>
-            <p class="text-[11px] text-slate-500 mb-2.5">Your kindness means a lot to our Bhopal riders!</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5">Your kindness means a lot to our Bhopal riders!</p>
             <div class="grid grid-cols-4 gap-2">
-              <button onclick="toggleTip(10)" id="tip-10" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹10</button>
-              <button onclick="toggleTip(20)" id="tip-20" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹20</button>
-              <button onclick="toggleTip(30)" id="tip-30" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹30</button>
-              <button onclick="toggleTip(50)" id="tip-50" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹50</button>
+              <button onclick="toggleTip(10)" id="tip-10" class="tip-btn py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-kmart-green transition-all btn-press">₹10</button>
+              <button onclick="toggleTip(20)" id="tip-20" class="tip-btn py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-kmart-green transition-all btn-press">₹20</button>
+              <button onclick="toggleTip(30)" id="tip-30" class="tip-btn py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-kmart-green transition-all btn-press">₹30</button>
+              <button onclick="toggleTip(50)" id="tip-50" class="tip-btn py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-kmart-green transition-all btn-press">₹50</button>
             </div>
             <div id="tipThanksMsg" class="hidden mt-2 text-[11px] font-bold text-kmart-green">💚 Thank you for adding a tip for your rider!</div>
           </div>
 
-          <!-- Delivery Instructions -->
-          <div id="instructionsSection" class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
-            <div class="text-xs font-extrabold text-kmart-ink mb-2">Delivery Instructions</div>
+          <div id="instructionsSection" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink dark:text-white mb-2">Delivery Instructions</div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="toggleInstruction('Avoid calling')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">📵 Avoid calling</button>
-              <button onclick="toggleInstruction('Leave at door')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">🚪 Leave at door</button>
-              <button onclick="toggleInstruction('Leave with security')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">🛡️ Leave with security</button>
-              <button onclick="toggleInstruction('Do not ring bell')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">🔕 Do not ring bell</button>
+              <button onclick="toggleInstruction('Avoid calling')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition-all btn-press">📵 Avoid calling</button>
+              <button onclick="toggleInstruction('Leave at door')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition-all btn-press">🚪 Leave at door</button>
+              <button onclick="toggleInstruction('Leave with security')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition-all btn-press">🛡️ Leave with security</button>
+              <button onclick="toggleInstruction('Do not ring bell')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition-all btn-press">🔕 Do not ring bell</button>
             </div>
           </div>
 
-          <!-- Blinkit-Style Bill Details Breakdown -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-2 text-xs">
-            <div class="font-extrabold text-kmart-ink text-sm mb-1">Bill Details</div>
-            <div class="flex justify-between text-slate-600">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2 text-xs">
+            <div class="font-extrabold text-kmart-ink dark:text-white text-sm mb-1">Bill Details</div>
+            <div class="flex justify-between text-slate-600 dark:text-slate-400">
               <span>Items total</span>
               <span>
                 <span id="billMrp" class="line-through text-slate-400 mr-1">₹0</span>
-                <span id="billSubtotal" class="font-bold text-kmart-ink">₹0</span>
+                <span id="billSubtotal" class="font-bold text-kmart-ink dark:text-white">₹0</span>
               </span>
             </div>
-            <div class="flex justify-between text-slate-600">
+            <div class="flex justify-between text-slate-600 dark:text-slate-400">
               <span>Delivery charge</span>
               <span id="billDelivery" class="font-bold text-kmart-green">FREE</span>
             </div>
-            <div class="flex justify-between text-slate-600">
+            <div class="flex justify-between text-slate-600 dark:text-slate-400">
               <span>Handling charge</span>
-              <span id="billHandling" class="font-bold text-kmart-ink">₹4</span>
+              <span id="billHandling" class="font-bold text-kmart-ink dark:text-white">₹4</span>
             </div>
-            <div id="billTipRow" class="hidden flex justify-between text-slate-600">
+            <div id="billTipRow" class="hidden flex justify-between text-slate-600 dark:text-slate-400">
               <span>Delivery partner tip</span>
-              <span id="billTip" class="font-bold text-kmart-ink">₹0</span>
+              <span id="billTip" class="font-bold text-kmart-ink dark:text-white">₹0</span>
             </div>
-            <div id="billCouponRow" class="hidden flex justify-between text-emerald-700 font-bold">
+            <div id="billCouponRow" class="hidden flex justify-between text-emerald-700 dark:text-emerald-400 font-bold">
               <span>Coupon discount</span>
               <span id="billCoupon">-₹0</span>
             </div>
-            <div class="border-t border-slate-100 pt-2 flex justify-between text-sm font-extrabold text-kmart-ink">
+            <div class="border-t border-slate-100 dark:border-slate-800 pt-2 flex justify-between text-sm font-extrabold text-kmart-ink dark:text-white">
               <span>Grand Total</span>
               <span id="billGrandTotal" class="font-display text-base">₹0</span>
             </div>
           </div>
 
-          <!-- Checkout Customer Details & Payment -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-2.5">
-            <div class="text-xs font-extrabold text-kmart-ink">Delivery & Payment Details</div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-kmart-ink dark:text-white">Delivery & Payment Details</div>
             <div class="grid grid-cols-2 gap-2">
-              <input id="checkoutName" type="text" placeholder="Your Name *" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
-              <input id="checkoutPhone" type="tel" placeholder="10-Digit Phone *" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+              <input id="checkoutName" type="text" placeholder="Your Name *" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green" />
+              <input id="checkoutPhone" type="tel" placeholder="10-Digit Phone *" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green" />
             </div>
-            <input id="checkoutAddress" type="text" placeholder="Flat / House No. & Area *" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+            <input id="checkoutAddress" type="text" placeholder="Flat / House No. & Area *" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green" />
 
             <div class="pt-1">
-              <div class="text-[11px] font-bold text-slate-500 mb-1.5">Payment Method</div>
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">Payment Method</div>
               <div class="grid grid-cols-3 gap-1.5">
-                <button onclick="setPaymentMode('UPI — GPay / PhonePe')" id="pay-upi" class="pay-btn py-2 px-1.5 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-[11px] font-extrabold text-center btn-press">UPI</button>
-                <button onclick="setPaymentMode('Cash on Delivery')" id="pay-cod" class="pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold text-center btn-press">Cash</button>
-                <button onclick="setPaymentMode('Card on Delivery')" id="pay-card" class="pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold text-center btn-press">Card</button>
+                <button onclick="setPaymentMode('UPI — GPay / PhonePe')" id="pay-upi" class="pay-btn py-2 px-1.5 rounded-xl border-2 border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green text-[11px] font-extrabold text-center btn-press">UPI</button>
+                <button onclick="setPaymentMode('Cash on Delivery')" id="pay-cod" class="pay-btn py-2 px-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold text-center btn-press">Cash</button>
+                <button onclick="setPaymentMode('Card on Delivery')" id="pay-card" class="pay-btn py-2 px-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold text-center btn-press">Card</button>
               </div>
             </div>
           </div>
@@ -703,7 +733,7 @@
       </div>
 
       <!-- Sticky Drawer Footer CTA -->
-      <div id="cartDrawerFooter" class="bg-white p-3.5 border-t border-slate-200 shrink-0">
+      <div id="cartDrawerFooter" class="bg-white dark:bg-slate-900 p-3.5 border-t border-slate-200 dark:border-slate-800 shrink-0">
         <button onclick="placeOrder()" class="w-full py-3.5 px-4 rounded-2xl bg-kmart-green hover:bg-kmart-greenDark text-white font-extrabold text-sm flex items-center justify-between shadow-md transition-all btn-press">
           <div class="text-left leading-tight">
             <div id="placeOrderTotal" class="font-display font-bold text-base">₹0</div>
@@ -723,22 +753,20 @@
   ========================================================= -->
   <div id="locationModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeLocationModal()" class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
-    <div class="modal-card relative bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden z-10">
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+    <div class="modal-card relative bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden z-10 border border-slate-200/80 dark:border-slate-800">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div>
-          <h3 class="font-display font-bold text-lg text-kmart-ink">Select Delivery Location</h3>
-          <p class="text-xs text-slate-500">Choose your Bhopal locality for exact ETA</p>
+          <h3 class="font-display font-bold text-lg text-kmart-ink dark:text-white">Select Delivery Location</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Choose your Bhopal locality for exact ETA</p>
         </div>
-        <button onclick="closeLocationModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+        <button onclick="closeLocationModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3">
-        <div class="space-y-2" id="bhopalAreaList">
-          <!-- Populated by JS -->
-        </div>
-        <div class="pt-2 border-t border-slate-100">
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">Custom Flat / Society / Landmark</label>
+        <div class="space-y-2" id="bhopalAreaList"></div>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Custom Flat / Society / Landmark</label>
           <div class="flex gap-2">
-            <input id="customAddressInput" type="text" placeholder="e.g. Flat 402, Sage Milestone, Misrod" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+            <input id="customAddressInput" type="text" placeholder="e.g. Flat 402, Sage Milestone, Misrod" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green" />
             <button onclick="saveCustomLocation()" class="px-4 py-2.5 rounded-xl bg-kmart-green text-white text-xs font-extrabold hover:bg-kmart-greenDark btn-press">Save</button>
           </div>
         </div>
@@ -751,9 +779,7 @@
   ========================================================= -->
   <div id="productModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeProductModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
-    <div id="productModalContent" class="modal-card relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[90vh] overflow-y-auto">
-      <!-- Populated dynamically -->
-    </div>
+    <div id="productModalContent" class="modal-card relative bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[90vh] overflow-y-auto border border-slate-200/80 dark:border-slate-800"></div>
   </div>
 
   <!-- =========================================================
@@ -761,8 +787,7 @@
   ========================================================= -->
   <div id="trackingModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4">
     <div onclick="closeTrackingModal()" class="absolute inset-0 bg-slate-900/65 backdrop-blur-xs"></div>
-    <div class="modal-card relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[92vh] flex flex-col">
-      <!-- Tracking Header -->
+    <div class="modal-card relative bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[92vh] flex flex-col border border-slate-200/80 dark:border-slate-800">
       <div class="bg-gradient-to-r from-[#0B2E13] to-[#0C831F] text-white p-5 shrink-0">
         <div class="flex items-center justify-between mb-2">
           <span id="trackOrderId" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-extrabold tracking-wider">#KM-0000</span>
@@ -780,12 +805,9 @@
         </div>
       </div>
 
-      <!-- Scrollable Tracking Body -->
       <div class="p-5 overflow-y-auto space-y-4">
-        <!-- Animated Route Progress with Moving Delivery Scooter SVG -->
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+        <div class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700">
           <div class="relative pt-7 pb-2">
-            <!-- Scooter SVG positioned dynamically -->
             <div id="trackScooter" class="absolute top-0 -translate-x-1/2 transition-all duration-1000 ease-in-out" style="left: 10%">
               <div class="scooter-bob flex flex-col items-center">
                 <svg width="32" height="32" class="w-8 h-8 drop-shadow-sm shrink-0" viewBox="0 0 40 40" fill="none">
@@ -797,14 +819,11 @@
                 </svg>
               </div>
             </div>
-
-            <!-- Track Line -->
-            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
               <div id="trackProgressBar" class="h-full bg-kmart-green rounded-full transition-all duration-1000 ease-in-out" style="width: 10%"></div>
             </div>
           </div>
 
-          <!-- 4 Live Stage Labels -->
           <div class="grid grid-cols-4 gap-1 text-center mt-2">
             <div id="stage-dot-0" class="text-[10px] font-extrabold text-kmart-green">Confirmed</div>
             <div id="stage-dot-1" class="text-[10px] font-semibold text-slate-400">Packing</div>
@@ -813,24 +832,20 @@
           </div>
         </div>
 
-        <!-- Delivery Partner Card -->
-        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-full bg-kmart-yellow/30 border-2 border-kmart-yellow flex items-center justify-center text-xl">🛵</div>
             <div>
-              <div class="font-bold text-sm text-kmart-ink">Rohan Verma <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">4.9★</span></div>
-              <div class="text-[11px] text-slate-500">Vaccinated & Verified • K-Mart Express Rider</div>
+              <div class="font-bold text-sm text-kmart-ink dark:text-white">Rohan Verma <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">4.9★</span></div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Vaccinated & Verified • K-Mart Express Rider</div>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">MP04-EX</span>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">MP04-EX</span>
         </div>
 
-        <!-- Order Receipt Summary -->
-        <div id="trackReceiptBox" class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs space-y-2">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="trackReceiptBox" class="bg-slate-50 dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 text-xs space-y-2"></div>
 
-        <button onclick="closeTrackingModal()" class="w-full py-3 rounded-xl bg-kmart-ink text-white text-xs font-extrabold hover:bg-slate-800 btn-press">
+        <button onclick="closeTrackingModal()" class="w-full py-3 rounded-xl bg-kmart-ink dark:bg-kmart-yellow dark:text-kmart-ink text-white text-xs font-extrabold hover:bg-slate-800 btn-press">
           Continue Shopping
         </button>
       </div>
@@ -842,17 +857,15 @@
   ========================================================= -->
   <div id="ordersModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeOrdersModal()" class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
-    <div class="modal-card relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[88vh] flex flex-col">
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+    <div class="modal-card relative bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[88vh] flex flex-col border border-slate-200/80 dark:border-slate-800">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="font-display font-bold text-lg text-kmart-ink">My Orders</h3>
-          <p class="text-xs text-slate-500">Track active deliveries or reorder in 1 tap</p>
+          <h3 class="font-display font-bold text-lg text-kmart-ink dark:text-white">My Orders</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Track active deliveries or reorder in 1 tap</p>
         </div>
-        <button onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+        <button onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold">✕</button>
       </div>
-      <div id="ordersListContainer" class="p-4 overflow-y-auto space-y-3 bg-[#F4F6FB] flex-1">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="ordersListContainer" class="p-4 overflow-y-auto space-y-3 bg-[#F4F6FB] dark:bg-slate-950 flex-1"></div>
     </div>
   </div>
 
@@ -861,25 +874,25 @@
   ========================================================= -->
   <div id="bulkModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeBulkModal()" class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
-    <div class="modal-card relative bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden z-10">
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+    <div class="modal-card relative bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden z-10 border border-slate-200/80 dark:border-slate-800">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div>
-          <h3 class="font-display font-bold text-lg text-kmart-ink">Society & Bulk Orders</h3>
-          <p class="text-xs text-slate-500">Special wholesale rates for Bhopal societies & events</p>
+          <h3 class="font-display font-bold text-lg text-kmart-ink dark:text-white">Society & Bulk Orders</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Special wholesale rates for Bhopal societies & events</p>
         </div>
-        <button onclick="closeBulkModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+        <button onclick="closeBulkModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold">✕</button>
       </div>
       <form id="bulkForm" onsubmit="submitBulkRequest(event)" class="p-5 space-y-3">
-        <input id="bulkName" required type="text" placeholder="Your Name / Society Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
-        <input id="bulkPhone" required type="tel" placeholder="Phone Number *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
-        <textarea id="bulkNotes" required rows="3" placeholder="Items & approximate quantity (e.g. 20x Atta 5kg, 50x Cold Drinks)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green"></textarea>
+        <input id="bulkName" required type="text" placeholder="Your Name / Society Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green" />
+        <input id="bulkPhone" required type="tel" placeholder="Phone Number *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green" />
+        <textarea id="bulkNotes" required rows="3" placeholder="Items & approximate quantity (e.g. 20x Atta 5kg, 50x Cold Drinks)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-kmart-ink dark:text-white outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-kmart-green"></textarea>
         <button type="submit" class="w-full py-3 rounded-xl bg-kmart-green hover:bg-kmart-greenDark text-white text-xs font-extrabold btn-press">Submit Bulk Request</button>
       </form>
       <div id="bulkSuccessView" class="hidden p-6 text-center">
         <div class="text-4xl mb-2">✅</div>
-        <h4 class="font-display font-bold text-lg text-kmart-ink mb-1">Request Received!</h4>
-        <p class="text-xs text-slate-500 mb-4">Our K-Mart Bhopal wholesale manager will call you within 30 minutes with custom pricing.</p>
-        <button onclick="closeBulkModal()" class="px-5 py-2.5 rounded-xl bg-kmart-ink text-white text-xs font-bold">Done</button>
+        <h4 class="font-display font-bold text-lg text-kmart-ink dark:text-white mb-1">Request Received!</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Our K-Mart Bhopal wholesale manager will call you within 30 minutes with custom pricing.</p>
+        <button onclick="closeBulkModal()" class="px-5 py-2.5 rounded-xl bg-kmart-ink dark:bg-kmart-yellow dark:text-kmart-ink text-white text-xs font-bold">Done</button>
       </div>
     </div>
   </div>
@@ -888,6 +901,18 @@
        APPLICATION JAVASCRIPT
   ========================================================= -->
   <script>
+    // ---------------------------------------------------------
+    // 0. LIGHT / DARK THEME TOGGLE
+    // ---------------------------------------------------------
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      try {
+        localStorage.setItem('kmart_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+      showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+    }
+
     // ---------------------------------------------------------
     // 1. CATALOG & CONFIGURATION DATA
     // ---------------------------------------------------------
@@ -1098,7 +1123,7 @@
       wishlist: JSON.parse(localStorage.getItem('kmart_wishlist') || '[]'),
       location: JSON.parse(localStorage.getItem('kmart_location') || JSON.stringify(BHOPAL_AREAS[0])),
       orders: JSON.parse(localStorage.getItem('kmart_orders') || '[]'),
-      selectedVariants: {}, // productId -> variantIndex
+      selectedVariants: {},
       activeCategory: 'All',
       searchQuery: '',
       activeFilters: new Set(),
@@ -1106,7 +1131,7 @@
       coupon: null,
       tip: 0,
       instructions: new Set(),
-      fulfillment: 'delivery', // 'delivery' | 'pickup'
+      fulfillment: 'delivery',
       paymentMode: 'UPI — GPay / PhonePe'
     };
 
@@ -1201,7 +1226,7 @@
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : 'bg-kmart-ink';
+      const bg = type === 'error' ? 'bg-rose-600' : 'bg-kmart-ink dark:bg-slate-800 border border-slate-700/60';
       toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 pointer-events-auto transform translate-x-6 opacity-0 transition-all duration-300`;
       toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '⚡'}</span><span>${msg}</span>`;
       container.appendChild(toast);
@@ -1307,7 +1332,7 @@
           <button onclick="selectCategory('${cat.id}')" class="flex flex-col items-center justify-center min-w-[82px] sm:min-w-[96px] p-2.5 rounded-2xl border transition-all btn-press ${
             active
               ? 'bg-kmart-green text-white border-kmart-green shadow-md scale-[1.02]'
-              : 'bg-white text-kmart-ink border-slate-200/80 hover:border-kmart-green/60 shadow-card'
+              : 'bg-white dark:bg-slate-900 text-kmart-ink dark:text-slate-100 border-slate-200/80 dark:border-slate-800 hover:border-kmart-green/60 shadow-card'
           }">
             <span class="text-xl sm:text-2xl mb-1">${cat.icon}</span>
             <span class="text-[11px] font-bold text-center leading-tight">${cat.label}</span>
@@ -1371,18 +1396,15 @@
         const isSaved = state.wishlist.includes(p.id);
 
         return `
-          <div class="group bg-white rounded-2xl border border-slate-200/80 p-2.5 sm:p-3 flex flex-col justify-between shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-300 relative">
-            <!-- Discount Ribbon -->
+          <div class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-300 relative">
             ${disc > 0 ? `<div class="absolute top-2.5 left-2.5 z-10 px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-xs">${disc}% OFF</div>` : ''}
 
-            <!-- Wishlist Heart -->
-            <button onclick="toggleWishlist('${p.id}', event)" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-white/90 backdrop-blur-xs shadow-xs flex items-center justify-center transition-transform active:scale-90 ${isSaved ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}">
+            <button onclick="toggleWishlist('${p.id}', event)" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-xs shadow-xs flex items-center justify-center transition-transform active:scale-90 ${isSaved ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}">
               <svg width="16" height="16" class="w-4 h-4 shrink-0" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
             </button>
 
-            <!-- Product Image (Click for Quick View) -->
             <div onclick="openProductModal('${p.id}')" class="cursor-pointer">
-              <div class="relative aspect-square rounded-xl bg-slate-50 overflow-hidden mb-2.5 flex items-center justify-center">
+              <div class="relative aspect-square rounded-xl bg-slate-50 dark:bg-slate-800 overflow-hidden mb-2.5 flex items-center justify-center">
                 <img
                   src="${p.img}"
                   alt="${p.name}"
@@ -1390,12 +1412,11 @@
                   onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div class="hidden w-full h-full flex items-center justify-center text-5xl bg-slate-100">${p.emoji}</div>
+                <div class="hidden w-full h-full flex items-center justify-center text-5xl bg-slate-100 dark:bg-slate-800">${p.emoji}</div>
               </div>
 
-              <!-- ETA + Veg Dot -->
               <div class="flex items-center justify-between mb-1">
-                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-extrabold text-slate-700 uppercase">
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[9px] font-extrabold text-slate-700 dark:text-slate-300 uppercase">
                   ⚡ ${state.location.mins || 10} MINS
                 </span>
                 <span class="w-3.5 h-3.5 rounded-xs border border-kmart-green flex items-center justify-center" title="Vegetarian">
@@ -1403,25 +1424,22 @@
                 </span>
               </div>
 
-              <!-- Title -->
-              <h3 class="font-bold text-xs sm:text-[13px] text-kmart-ink line-clamp-2 min-h-[34px] leading-snug mb-1.5 group-hover:text-kmart-green transition-colors">
+              <h3 class="font-bold text-xs sm:text-[13px] text-kmart-ink dark:text-slate-100 line-clamp-2 min-h-[34px] leading-snug mb-1.5 group-hover:text-kmart-green transition-colors">
                 ${p.name}
               </h3>
             </div>
 
-            <!-- Variant Selector -->
             <div class="mb-2.5">
               ${p.variants.length > 1 ? `
-                <select onchange="selectVariant('${p.id}', this.value, event)" class="w-full text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 outline-none focus:border-kmart-green cursor-pointer">
+                <select onchange="selectVariant('${p.id}', this.value, event)" class="w-full text-[11px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-700 dark:text-slate-200 outline-none focus:border-kmart-green cursor-pointer">
                   ${p.variants.map((vr, i) => `<option value="${i}" ${i === vIdx ? 'selected' : ''}>${vr.label} — ₹${vr.price}</option>`).join('')}
                 </select>
-              ` : `<div class="text-[11px] font-semibold text-slate-500 py-1">${v.label}</div>`}
+              ` : `<div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 py-1">${v.label}</div>`}
             </div>
 
-            <!-- Price + ADD / Stepper -->
-            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
               <div class="leading-tight">
-                <div class="font-display font-bold text-sm sm:text-base text-kmart-ink">₹${v.price}</div>
+                <div class="font-display font-bold text-sm sm:text-base text-kmart-ink dark:text-white">₹${v.price}</div>
                 ${v.mrp > v.price ? `<div class="text-[10px] text-slate-400 line-through font-semibold">₹${v.mrp}</div>` : ''}
               </div>
 
@@ -1432,7 +1450,7 @@
                   <button onclick="updateCartQty('${p.id}', ${vIdx}, 1)" class="w-7 h-full font-extrabold hover:bg-kmart-greenDark transition-colors btn-press">+</button>
                 </div>
               ` : `
-                <button onclick="addToCart('${p.id}', ${vIdx}, this)" class="px-3.5 h-8 rounded-xl border-2 border-kmart-green bg-kmart-greenLight hover:bg-kmart-green text-kmart-green hover:text-white text-xs font-extrabold transition-all btn-press">
+                <button onclick="addToCart('${p.id}', ${vIdx}, this)" class="px-3.5 h-8 rounded-xl border-2 border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60 hover:bg-kmart-green text-kmart-green hover:text-white text-xs font-extrabold transition-all btn-press">
                   ADD
                 </button>
               `}
@@ -1448,18 +1466,16 @@
     function renderCartUI() {
       const t = calculateTotals();
 
-      // Header Cart Button
       const headerCartText = document.getElementById('headerCartText');
       if (t.itemCount > 0) {
         headerCartText.innerHTML = `
-          <div class="text-[11px] font-extrabold leading-tight">${t.itemCount} ${t.itemCount === 1 ? 'item' : 'items'}</div>
-          <div class="font-display font-bold text-xs sm:text-sm leading-tight">₹${t.grandTotal}</div>
+          <div class="text-[10px] sm:text-[11px] font-extrabold leading-tight">${t.itemCount}</div>
+          <div class="hidden sm:block font-display font-bold text-xs sm:text-sm leading-tight">₹${t.grandTotal}</div>
         `;
       } else {
-        headerCartText.innerHTML = `<div class="text-xs sm:text-sm font-extrabold">My Cart</div>`;
+        headerCartText.innerHTML = `<div class="hidden sm:block text-xs sm:text-sm font-extrabold">My Cart</div>`;
       }
 
-      // Floating Bottom Bar
       const floatBar = document.getElementById('floatingCartBar');
       if (t.itemCount > 0) {
         floatBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
@@ -1471,7 +1487,6 @@
         floatBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
       }
 
-      // Free Delivery Progress Bar
       const pct = Math.min(100, Math.round((t.subtotal / t.freeDelThreshold) * 100));
       const rem = Math.max(0, t.freeDelThreshold - t.subtotal);
       document.getElementById('freeDeliveryBar').style.width = `${pct}%`;
@@ -1479,16 +1494,15 @@
       const freeText = document.getElementById('freeDeliveryText');
       if (t.itemCount === 0) {
         freeText.textContent = `Add ₹${t.freeDelThreshold} for FREE Express Delivery`;
-        freeText.className = 'text-slate-700';
+        freeText.className = 'text-slate-700 dark:text-slate-200';
       } else if (rem === 0 || state.coupon === 'FREEDEL') {
         freeText.textContent = '🎉 Free Express Delivery Unlocked!';
         freeText.className = 'text-kmart-green';
       } else {
         freeText.textContent = `Add ₹${rem} more for FREE Express Delivery`;
-        freeText.className = 'text-slate-700';
+        freeText.className = 'text-slate-700 dark:text-slate-200';
       }
 
-      // Empty vs Filled Cart Views
       const emptyView = document.getElementById('emptyCartView');
       const filledView = document.getElementById('filledCartView');
       const drawerFooter = document.getElementById('cartDrawerFooter');
@@ -1504,10 +1518,8 @@
       filledView.classList.remove('hidden');
       drawerFooter.classList.remove('hidden');
 
-      // Savings Banner
       document.getElementById('cartTotalSavingsAmount').textContent = `₹${t.totalSavings}`;
 
-      // Cart Items List
       const itemsList = document.getElementById('cartItemsList');
       itemsList.innerHTML = state.cart.map(c => {
         const info = getProductInfo(c.id, c.variantIdx);
@@ -1515,16 +1527,16 @@
         return `
           <div class="p-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center shrink-0">
+              <div class="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
                 ${info.img
                   ? `<img src="${info.img}" alt="${info.name}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover" /><span class="hidden text-xl">${info.emoji}</span>`
                   : `<span class="text-2xl">${info.emoji}</span>`}
               </div>
               <div class="min-w-0">
-                <div class="font-bold text-xs text-kmart-ink truncate">${info.name}</div>
-                <div class="text-[11px] text-slate-500">${info.pack}</div>
+                <div class="font-bold text-xs text-kmart-ink dark:text-white truncate">${info.name}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${info.pack}</div>
                 <div class="flex items-center gap-1.5 mt-0.5">
-                  <span class="font-display font-bold text-xs text-kmart-ink">₹${info.price * c.qty}</span>
+                  <span class="font-display font-bold text-xs text-kmart-ink dark:text-white">₹${info.price * c.qty}</span>
                   ${info.mrp > info.price ? `<span class="text-[10px] text-slate-400 line-through">₹${info.mrp * c.qty}</span>` : ''}
                 </div>
               </div>
@@ -1538,17 +1550,16 @@
         `;
       }).join('');
 
-      // Upsell Strip
       document.getElementById('upsellStrip').innerHTML = UPSELL_ITEMS.map(u => {
         const inCart = getCartItem(u.id, 0);
         return `
-          <div class="min-w-[110px] p-2 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between shrink-0">
+          <div class="min-w-[110px] p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 flex flex-col justify-between shrink-0">
             <div class="text-center text-2xl mb-1">${u.emoji}</div>
-            <div class="text-[11px] font-bold text-kmart-ink leading-tight line-clamp-1">${u.name}</div>
-            <div class="text-[10px] text-slate-500 mb-1.5">${u.pack}</div>
+            <div class="text-[11px] font-bold text-kmart-ink dark:text-white leading-tight line-clamp-1">${u.name}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mb-1.5">${u.pack}</div>
             <div class="flex items-center justify-between">
-              <span class="font-display font-bold text-xs">₹${u.price}</span>
-              <button onclick="addToCart('${u.id}', 0)" class="px-2 py-0.5 rounded-lg bg-white border border-kmart-green text-kmart-green text-[10px] font-extrabold hover:bg-kmart-green hover:text-white transition-colors btn-press">
+              <span class="font-display font-bold text-xs text-kmart-ink dark:text-white">₹${u.price}</span>
+              <button onclick="addToCart('${u.id}', 0)" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-kmart-green text-kmart-green text-[10px] font-extrabold hover:bg-kmart-green hover:text-white transition-colors btn-press">
                 ${inCart ? `+ (${inCart.qty})` : 'ADD'}
               </button>
             </div>
@@ -1556,7 +1567,6 @@
         `;
       }).join('');
 
-      // Coupon Badge
       const couponBadge = document.getElementById('appliedCouponBadge');
       if (state.coupon) {
         couponBadge.classList.remove('hidden');
@@ -1565,12 +1575,11 @@
         couponBadge.classList.add('hidden');
       }
 
-      // Bill Details
       document.getElementById('billMrp').textContent = t.mrpTotal > t.subtotal ? `₹${t.mrpTotal}` : '';
       document.getElementById('billSubtotal').textContent = `₹${t.subtotal}`;
       const delEl = document.getElementById('billDelivery');
       delEl.textContent = t.deliveryFee === 0 ? 'FREE' : `₹${t.deliveryFee}`;
-      delEl.className = t.deliveryFee === 0 ? 'font-bold text-kmart-green' : 'font-bold text-kmart-ink';
+      delEl.className = t.deliveryFee === 0 ? 'font-bold text-kmart-green' : 'font-bold text-kmart-ink dark:text-white';
       document.getElementById('billHandling').textContent = `₹${t.handlingFee}`;
 
       const tipRow = document.getElementById('billTipRow');
@@ -1664,10 +1673,10 @@
         if (!el) return;
         if (state.activeFilters.has(f)) {
           el.classList.add('bg-kmart-green', 'text-white', 'border-kmart-green');
-          el.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+          el.classList.remove('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
         } else {
           el.classList.remove('bg-kmart-green', 'text-white', 'border-kmart-green');
-          el.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+          el.classList.add('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
         }
       });
     }
@@ -1689,7 +1698,7 @@
     }
 
     // ---------------------------------------------------------
-    // 9. CART DRAWER CONTROLS (COUPONS, TIPS, FULFILLMENT)
+    // 9. CART DRAWER CONTROLS
     // ---------------------------------------------------------
     function openCartDrawer() {
       const drawer = document.getElementById('cartDrawer');
@@ -1744,10 +1753,10 @@
         const btn = document.getElementById(`tip-${val}`);
         if (state.tip === val) {
           btn.classList.add('border-kmart-green', 'bg-kmart-greenLight', 'text-kmart-green');
-          btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
         } else {
           btn.classList.remove('border-kmart-green', 'bg-kmart-greenLight', 'text-kmart-green');
-          btn.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          btn.classList.add('border-slate-200', 'dark:border-slate-700', 'bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200');
         }
       });
       document.getElementById('tipThanksMsg').classList.toggle('hidden', state.tip === 0);
@@ -1775,12 +1784,12 @@
       const isDel = mode === 'delivery';
 
       dBtn.className = isDel
-        ? 'py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-xs font-extrabold text-center transition-all btn-press'
-        : 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold text-center transition-all btn-press';
+        ? 'py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green text-xs font-extrabold text-center transition-all btn-press'
+        : 'py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold text-center transition-all btn-press';
 
       pBtn.className = !isDel
-        ? 'py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-xs font-extrabold text-center transition-all btn-press'
-        : 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold text-center transition-all btn-press';
+        ? 'py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green text-xs font-extrabold text-center transition-all btn-press'
+        : 'py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold text-center transition-all btn-press';
 
       document.getElementById('tipSection').classList.toggle('hidden', !isDel);
       document.getElementById('instructionsSection').classList.toggle('hidden', !isDel);
@@ -1795,8 +1804,8 @@
         const el = document.getElementById(id);
         const active = label === mode;
         el.className = active
-          ? 'pay-btn py-2 px-1.5 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-[11px] font-extrabold text-center btn-press'
-          : 'pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold text-center btn-press';
+          ? 'pay-btn py-2 px-1.5 rounded-xl border-2 border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green text-[11px] font-extrabold text-center btn-press'
+          : 'pay-btn py-2 px-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold text-center btn-press';
       });
     }
 
@@ -1854,23 +1863,21 @@
 
       document.getElementById('trackOrderId').textContent = order.id;
 
-      // Render Receipt
       document.getElementById('trackReceiptBox').innerHTML = `
-        <div class="flex justify-between font-bold text-kmart-ink pb-1.5 border-b border-slate-200">
+        <div class="flex justify-between font-bold text-kmart-ink dark:text-white pb-1.5 border-b border-slate-200 dark:border-slate-700">
           <span>${order.items.length} Items • ${order.paymentMode}</span>
           <span class="text-kmart-green">Saved ₹${order.totals.totalSavings}</span>
         </div>
         <div class="space-y-1 max-h-28 overflow-y-auto">
-          ${order.items.map(i => `<div class="flex justify-between text-slate-600"><span>${i.qty}× ${i.name} (${i.pack})</span><span class="font-bold text-kmart-ink">₹${i.price * i.qty}</span></div>`).join('')}
+          ${order.items.map(i => `<div class="flex justify-between text-slate-600 dark:text-slate-300"><span>${i.qty}× ${i.name} (${i.pack})</span><span class="font-bold text-kmart-ink dark:text-white">₹${i.price * i.qty}</span></div>`).join('')}
         </div>
-        <div class="pt-1.5 border-t border-slate-200 flex justify-between font-extrabold text-sm text-kmart-ink">
+        <div class="pt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between font-extrabold text-sm text-kmart-ink dark:text-white">
           <span>Grand Total</span>
           <span>₹${order.totals.grandTotal}</span>
         </div>
-        <div class="text-[11px] text-slate-500 pt-1">📍 ${order.customer.address}</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">📍 ${order.customer.address}</div>
       `;
 
-      // Live Countdown Timer
       clearInterval(countdownInterval);
       let secs = order.etaMins * 60 - 1;
       const updateTimer = () => {
@@ -1882,7 +1889,6 @@
       updateTimer();
       countdownInterval = setInterval(updateTimer, 1000);
 
-      // Animated 4-Stage Scooter Progression
       const stages = [
         { pct: 12, title: 'Order Confirmed!', sub: 'K-Mart Misrod Hub has received your order' },
         { pct: 40, title: 'Packing Your Groceries', sub: 'Quality-checking fresh dairy & veggies' },
@@ -1926,6 +1932,10 @@
     function renderLocationUI() {
       document.getElementById('headerEta').textContent = state.location.eta;
       document.getElementById('headerLocation').textContent = state.location.area;
+      const mEta = document.getElementById('mobileHeaderEta');
+      const mLoc = document.getElementById('mobileHeaderLocation');
+      if (mEta) mEta.textContent = `${state.location.mins || 10} mins`;
+      if (mLoc) mLoc.textContent = state.location.area;
       document.getElementById('drawerEtaText').textContent = `Delivery in ${state.location.eta}`;
       document.getElementById('floatingEta').textContent = state.location.eta;
     }
@@ -1939,10 +1949,10 @@
         const active = state.location.area === loc.area;
         return `
           <button onclick="selectBhopalArea(${idx})" class="w-full flex items-center justify-between p-3 rounded-2xl border text-left transition-all btn-press ${
-            active ? 'border-kmart-green bg-kmart-greenLight' : 'border-slate-200 hover:border-kmart-green/60 bg-slate-50'
+            active ? 'border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60' : 'border-slate-200 dark:border-slate-700 hover:border-kmart-green/60 bg-slate-50 dark:bg-slate-800'
           }">
             <div>
-              <div class="font-bold text-xs sm:text-sm text-kmart-ink">${loc.area}</div>
+              <div class="font-bold text-xs sm:text-sm text-kmart-ink dark:text-white">${loc.area}</div>
               <div class="text-[11px] font-semibold text-kmart-green">⚡ Delivery in ${loc.eta}</div>
             </div>
             ${active ? '<span class="text-kmart-green font-extrabold text-sm">✓</span>' : ''}
@@ -1987,27 +1997,27 @@
 
       document.getElementById('productModalContent').innerHTML = `
         <div class="relative">
-          <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 shadow-md flex items-center justify-center text-slate-700 font-bold">✕</button>
-          <div class="h-56 sm:h-64 bg-slate-100 flex items-center justify-center overflow-hidden">
+          <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 font-bold">✕</button>
+          <div class="h-56 sm:h-64 bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden">
             <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover" />
             <div class="hidden text-7xl">${p.emoji}</div>
           </div>
           <div class="p-5">
             <div class="flex items-center gap-2 mb-2">
-              <span class="px-2 py-0.5 rounded bg-kmart-greenLight text-kmart-green text-[10px] font-extrabold">⚡ ${state.location.eta}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Shelf Life: ${p.shelfLife}</span>
+              <span class="px-2 py-0.5 rounded bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green text-[10px] font-extrabold">⚡ ${state.location.eta}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">Shelf Life: ${p.shelfLife}</span>
               ${disc > 0 ? `<span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-extrabold">${disc}% OFF</span>` : ''}
             </div>
-            <h3 class="font-display font-bold text-xl text-kmart-ink mb-1">${p.name}</h3>
-            <p class="text-xs text-slate-500 leading-relaxed mb-4">${p.desc}</p>
+            <h3 class="font-display font-bold text-xl text-kmart-ink dark:text-white mb-1">${p.name}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">${p.desc}</p>
 
             ${p.variants.length > 1 ? `
               <div class="mb-4">
-                <div class="text-xs font-bold text-slate-600 mb-1.5">Select Pack Size</div>
+                <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Select Pack Size</div>
                 <div class="flex gap-2">
                   ${p.variants.map((vr, i) => `
                     <button onclick="selectVariant('${p.id}', ${i}); openProductModal('${p.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ${
-                      i === vIdx ? 'border-kmart-green bg-kmart-greenLight text-kmart-green' : 'border-slate-200 bg-slate-50 text-slate-700'
+                      i === vIdx ? 'border-kmart-green bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                     }">
                       ${vr.label} • ₹${vr.price}
                     </button>
@@ -2016,9 +2026,9 @@
               </div>
             ` : ''}
 
-            <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
               <div>
-                <div class="font-display font-bold text-2xl text-kmart-ink">₹${v.price} <span class="text-xs font-semibold text-slate-400 line-through">${v.mrp > v.price ? '₹' + v.mrp : ''}</span></div>
+                <div class="font-display font-bold text-2xl text-kmart-ink dark:text-white">₹${v.price} <span class="text-xs font-semibold text-slate-400 line-through">${v.mrp > v.price ? '₹' + v.mrp : ''}</span></div>
                 <div class="text-[10px] text-slate-400">Inclusive of all taxes</div>
               </div>
               <button onclick="addToCart('${p.id}', ${vIdx}, this); openProductModal('${p.id}')" class="px-6 py-3 rounded-xl bg-kmart-green hover:bg-kmart-greenDark text-white text-xs font-extrabold shadow-md btn-press">
@@ -2048,32 +2058,32 @@
       const container = document.getElementById('ordersListContainer');
       if (state.orders.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-12 bg-white rounded-2xl border border-slate-200/80">
+          <div class="text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
             <div class="text-4xl mb-2">📦</div>
-            <div class="font-bold text-sm text-kmart-ink">No orders yet</div>
-            <p class="text-xs text-slate-500 mt-1">Place your first 10-minute order to see live tracking here.</p>
+            <div class="font-bold text-sm text-kmart-ink dark:text-white">No orders yet</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Place your first 10-minute order to see live tracking here.</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = state.orders.map((ord, idx) => `
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <span class="font-display font-bold text-sm text-kmart-ink">${ord.id}</span>
+              <span class="font-display font-bold text-sm text-kmart-ink dark:text-white">${ord.id}</span>
               <span class="ml-2 text-[11px] text-slate-400 font-semibold">${ord.date}</span>
             </div>
-            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">₹${ord.totals.grandTotal}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold">₹${ord.totals.grandTotal}</span>
           </div>
-          <div class="text-xs text-slate-600 line-clamp-2">
+          <div class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
             ${ord.items.map(i => `${i.qty}× ${i.name}`).join(', ')}
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-            <button onclick="closeOrdersModal(); openTrackingModal(state.orders[${idx}])" class="flex-1 py-2 rounded-xl bg-kmart-greenLight text-kmart-green text-xs font-extrabold hover:bg-kmart-green hover:text-white transition-colors btn-press">
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 gap-2">
+            <button onclick="closeOrdersModal(); openTrackingModal(state.orders[${idx}])" class="flex-1 py-2 rounded-xl bg-kmart-greenLight dark:bg-emerald-950/60 text-kmart-green text-xs font-extrabold hover:bg-kmart-green hover:text-white transition-colors btn-press">
               🛵 Track Live
             </button>
-            <button onclick="reorderItems(${idx})" class="flex-1 py-2 rounded-xl bg-kmart-ink text-white text-xs font-extrabold hover:bg-slate-800 transition-colors btn-press">
+            <button onclick="reorderItems(${idx})" class="flex-1 py-2 rounded-xl bg-kmart-ink dark:bg-slate-800 text-white text-xs font-extrabold hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors btn-press">
               ↻ Reorder All
             </button>
           </div>
