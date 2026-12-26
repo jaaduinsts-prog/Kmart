@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>K-Mart — 10-Min Express Supermarket • Bhopal</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            kmart: {
+              yellow: '#F8CB46',
+              yellowDark: '#E5B422',
+              green: '#0C831F',
+              greenDark: '#096918',
+              greenLight: '#EAF8ED',
+              ink: '#1C1C1C',
+              muted: '#666666',
+              bg: '#F4F6FB',
+            }
+          },
+          boxShadow: {
+            'card': '0 2px 12px rgba(15, 23, 42, 0.05)',
+            'card-hover': '0 12px 28px rgba(12, 131, 31, 0.12)',
+            'floating': '0 14px 34px rgba(12, 131, 31, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base & Custom Scrollbars */
+    body {
+      background-color: #F4F6FB;
+      color: #1C1C1C;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animated Search Placeholder Vertical Slide */
+    .search-placeholder-wrap {
+      pointer-events: none;
+      overflow: hidden;
+      height: 22px;
+    }
+    .search-placeholder-list {
+      animation: slidePlaceholders 12s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    @keyframes slidePlaceholders {
+      0%, 13% { transform: translateY(0); }
+      16%, 29% { transform: translateY(-22px); }
+      33%, 46% { transform: translateY(-44px); }
+      50%, 63% { transform: translateY(-66px); }
+      66%, 79% { transform: translateY(-88px); }
+      83%, 96% { transform: translateY(-110px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* Ambient Hero Float */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatSlow 6.5s ease-in-out 1.2s infinite;
+    }
+
+    /* Spring Bounce for Cart Button */
+    @keyframes cartBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.16); }
+      55% { transform: scale(0.94); }
+      75% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .cart-bounce {
+      animation: cartBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Fly-to-Cart Particle */
+    .fly-particle {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #0C831F, #F8CB46);
+      box-shadow: 0 6px 18px rgba(12, 131, 31, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 12px;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.62s ease;
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tactile Press Feedback */
+    .btn-press:active {
+      transform: scale(0.95);
+    }
+
+    /* Drawer & Modal Transitions */
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-open .drawer-panel {
+      transform: translateX(0);
+    }
+    .modal-card {
+      transform: scale(0.94) translateY(12px);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-open .modal-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    /* Scooter Bounce on Route */
+    @keyframes scooterIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .scooter-bob {
+      animation: scooterIdle 0.7s ease-in-out infinite;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-kmart-yellow selection:text-kmart-ink">
+
+  <!-- Confetti Canvas for Order Celebration -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- =========================================================
+       STICKY SMART HEADER
+  ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="flex items-center justify-between gap-2 sm:gap-4 h-16 sm:h-20">
+
+        <!-- Brand Logo + Location Selector -->
+        <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+          <!-- Custom K-Mart SVG Brand Logo -->
+          <a href="#top" onclick="resetToAll()" class="flex items-center gap-2 shrink-0 group">
+            <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-kmart-yellow flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+              <svg width="28" height="28" class="w-7 h-7 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Bag Body -->
+                <path d="M7 12.5C7 11.1193 8.11929 10 9.5 10H26.5C27.8807 10 29 11.1193 29 12.5V27C29 29.2091 27.2091 31 25 31H11C8.79086 31 7 29.2091 7 27V12.5Z" fill="#0C831F"/>
+                <!-- Bag Handle -->
+                <path d="M13 10V8.5C13 5.73858 15.2386 3.5 18 3.5C20.7614 3.5 23 5.73858 23 8.5V10" stroke="#1C1C1C" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- Lightning Bolt -->
+                <path d="M19.5 13.5L13.5 21.2H18L16.5 27.5L22.8 19.5H18.2L19.5 13.5Z" fill="#F8CB46"/>
+              </svg>
+            </div>
+            <div class="leading-none">
+              <div class="font-display font-bold text-lg sm:text-xl tracking-tight text-kmart-ink">
+                K-<span class="text-kmart-green">MART</span>
+              </div>
+              <div class="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded bg-kmart-yellow/30 text-[9px] sm:text-[10px] font-extrabold text-kmart-ink tracking-wider uppercase">
+                ⚡ 10-Min Express
+              </div>
+            </div>
+          </a>
+
+          <!-- Divider -->
+          <div class="hidden md:block h-9 w-px bg-slate-200"></div>
+
+          <!-- Interactive Delivery Location Trigger -->
+          <button onclick="openLocationModal()" class="text-left min-w-0 group py-1 px-2 -mx-2 rounded-xl hover:bg-slate-100 transition-colors btn-press">
+            <div class="flex items-center gap-1 text-xs sm:text-sm font-extrabold text-kmart-ink leading-tight">
+              <span class="text-kmart-green">⚡</span>
+              <span>Delivery in <span id="headerEta">10 minutes</span></span>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] sm:text-xs text-slate-500 truncate max-w-[140px] sm:max-w-[210px] md:max-w-[240px]">
+              <span id="headerLocation" class="truncate">Misrod, Hoshangabad Rd, Bhopal</span>
+              <svg width="14" height="14" class="w-3.5 h-3.5 shrink-0 text-slate-400 group-hover:text-kmart-green transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </button>
+        </div>
+
+        <!-- Desktop Animated Search Bar -->
+        <div class="hidden lg:flex flex-1 max-w-xl relative">
+          <div class="relative w-full">
+            <svg width="18" height="18" class="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input
+              id="desktopSearchInput"
+              type="text"
+              autocomplete="off"
+              oninput="handleSearch(this.value)"
+              class="w-full h-11 pl-11 pr-9 rounded-xl bg-slate-100/90 border border-slate-200/80 text-sm font-medium text-kmart-ink focus:bg-white focus:border-kmart-green focus:ring-2 focus:ring-kmart-green/15 outline-none transition-all"
+            />
+            <!-- Animated Placeholder Overlay -->
+            <div id="desktopPlaceholder" class="search-placeholder-wrap absolute left-11 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">
+              <div class="search-placeholder-list flex flex-col">
+                <span class="h-[22px] leading-[22px]">Search "amul milk"</span>
+                <span class="h-[22px] leading-[22px]">Search "aashirvaad atta"</span>
+                <span class="h-[22px] leading-[22px]">Search "lays chips"</span>
+                <span class="h-[22px] leading-[22px]">Search "fresh paneer"</span>
+                <span class="h-[22px] leading-[22px]">Search "cold coffee"</span>
+                <span class="h-[22px] leading-[22px]">Search "basmati rice"</span>
+              </div>
+            </div>
+            <!-- Clear Search Button -->
+            <button id="desktopClearSearch" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold">✕</button>
+          </div>
+        </div>
+
+        <!-- Right Action Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <!-- Saved / Wishlist Button -->
+          <button onclick="toggleSavedFilter()" id="headerWishlistBtn" title="Saved Items" class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-500 transition-colors btn-press">
+            <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            <span id="wishlistCountBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- My Orders Button -->
+          <button onclick="openOrdersModal()" class="relative flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-bold transition-colors btn-press">
+            <svg width="18" height="18" class="w-4 h-4 sm:w-[18px] sm:h-[18px] text-kmart-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span class="hidden sm:inline">Orders</span>
+            <span id="ordersCountBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-kmart-green text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Animated Emerald Cart Button -->
+          <button id="headerCartBtn" onclick="openCartDrawer()" class="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-kmart-green hover:bg-kmart-greenDark text-white shadow-sm transition-all btn-press">
+            <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <div id="headerCartText" class="text-left leading-tight">
+              <div class="text-xs sm:text-sm font-extrabold">My Cart</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Animated Search Bar -->
+      <div class="lg:hidden pb-3">
+        <div class="relative w-full">
+          <svg width="16" height="16" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input
+            id="mobileSearchInput"
+            type="text"
+            autocomplete="off"
+            oninput="handleSearch(this.value)"
+            class="w-full h-10 pl-10 pr-9 rounded-xl bg-slate-100 border border-slate-200/80 text-sm font-medium text-kmart-ink focus:bg-white focus:border-kmart-green outline-none transition-all"
+          />
+          <div id="mobilePlaceholder" class="search-placeholder-wrap absolute left-10 top-1/2 -translate-y-1/2 text-xs sm:text-sm text-slate-400 font-medium">
+            <div class="search-placeholder-list flex flex-col">
+              <span class="h-[22px] leading-[22px]">Search "amul milk"</span>
+              <span class="h-[22px] leading-[22px]">Search "aashirvaad atta"</span>
+              <span class="h-[22px] leading-[22px]">Search "lays chips"</span>
+              <span class="h-[22px] leading-[22px]">Search "fresh paneer"</span>
+              <span class="h-[22px] leading-[22px]">Search "cold coffee"</span>
+              <span class="h-[22px] leading-[22px]">Search "basmati rice"</span>
+            </div>
+          </div>
+          <button id="mobileClearSearch" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">✕</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT
+  ========================================================= -->
+  <main id="top" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-28">
+
+    <!-- HERO EXPRESS BANNER -->
+    <section class="reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2E13] via-[#0C831F] to-[#149A2B] text-white p-5 sm:p-8 lg:p-10 shadow-lg mb-5">
+      <!-- Ambient Floating Shapes -->
+      <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-kmart-yellow/20 blur-2xl animate-float-slow pointer-events-none"></div>
+      <div class="absolute bottom-0 right-1/4 w-40 h-40 rounded-full bg-emerald-300/15 blur-2xl animate-float-delayed pointer-events-none"></div>
+
+      <div class="relative z-10 grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-bold tracking-wide mb-3">
+            <span class="w-2 h-2 rounded-full bg-kmart-yellow animate-pulse"></span>
+            <span>Open Daily • 7:00 AM – 11:30 PM • Bhopal</span>
+          </div>
+          <h1 class="font-display font-bold text-2xl sm:text-4xl lg:text-[42px] leading-[1.12] tracking-tight mb-3">
+            Groceries in <span class="text-kmart-yellow">10 Minutes.</span><br />
+            Bhopal's Own Express Mart.
+          </h1>
+          <p class="text-emerald-50/90 text-xs sm:text-sm md:text-base max-w-xl mb-5">
+            Fresh dairy, farm veggies, monthly ration & midnight munchies delivered straight from our Misrod & Hoshangabad Road hub at below-MRP prices.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="scrollToCatalog()" class="px-5 py-2.5 rounded-xl bg-kmart-yellow hover:bg-kmart-yellowDark text-kmart-ink font-extrabold text-xs sm:text-sm shadow-md transition-all btn-press">
+              Shop Essentials Now →
+            </button>
+            <button onclick="applyQuickFilter('discount20')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-bold text-xs sm:text-sm transition-all btn-press">
+              🔥 20%+ OFF Deals
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Quick-Action Promo Cards -->
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
+          <button onclick="selectCategoryAndScroll('Dairy, Bread & Eggs')" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/12 hover:bg-white/20 backdrop-blur-md border border-white/15 text-left transition-all btn-press group">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-kmart-yellow/25 flex items-center justify-center text-xl shrink-0">🥛</span>
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-white">Fresh Morning Dairy</div>
+                <div class="text-[11px] text-emerald-100">Milk, Paneer, Bread & Butter</div>
+              </div>
+            </div>
+            <span class="text-kmart-yellow font-bold text-sm group-hover:translate-x-1 transition-transform">→</span>
+          </button>
+
+          <button onclick="selectCategoryAndScroll('Munchies & Chips')" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/12 hover:bg-white/20 backdrop-blur-md border border-white/15 text-left transition-all btn-press group">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-kmart-yellow/25 flex items-center justify-center text-xl shrink-0">🍿</span>
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-white">Midnight Munchies & Drinks</div>
+                <div class="text-[11px] text-emerald-100">Chips, Coke, Juices & Chocolates</div>
+              </div>
+            </div>
+            <span class="text-kmart-yellow font-bold text-sm group-hover:translate-x-1 transition-transform">→</span>
+          </button>
+
+          <button onclick="selectCategoryAndScroll('Atta, Rice & Dal')" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-kmart-yellow text-kmart-ink hover:bg-kmart-yellowDark text-left transition-all shadow-sm btn-press group">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl bg-kmart-ink/10 flex items-center justify-center text-xl shrink-0">🌾</span>
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm">Monthly Ration Saver</div>
+                <div class="text-[11px] font-semibold text-kmart-ink/80">Up to 25% OFF on Atta, Rice & Oil</div>
+              </div>
+            </div>
+            <span class="font-extrabold text-sm group-hover:translate-x-1 transition-transform">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUAL CATEGORY GRID -->
+    <section class="reveal mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-base sm:text-lg text-kmart-ink">Shop by Category</h2>
+        <span class="text-[11px] sm:text-xs font-semibold text-kmart-green">9 Aisles • Instant Filter</span>
+      </div>
+      <div id="categoryStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TRENDING SEARCH CHIPS + QUICK FILTERS & SORT -->
+    <section id="catalogSection" class="reveal mb-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-card">
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1">Filters:</span>
+          <button onclick="toggleQuickFilter('under99')" id="filter-under99" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-kmart-green transition-all shrink-0 btn-press">
+            Under ₹99
+          </button>
+          <button onclick="toggleQuickFilter('bestseller')" id="filter-bestseller" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-kmart-green transition-all shrink-0 btn-press">
+            ⭐ Best Sellers
+          </button>
+          <button onclick="toggleQuickFilter('discount20')" id="filter-discount20" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-kmart-green transition-all shrink-0 btn-press">
+            🔥 20%+ OFF
+          </button>
+          <button onclick="toggleQuickFilter('saved')" id="filter-saved" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-400 transition-all shrink-0 btn-press">
+            ♥ Saved
+          </button>
+        </div>
+
+        <!-- Sort + Result Count -->
+        <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
+          <span id="productCountLabel" class="text-xs font-semibold text-slate-500">Showing 24 items</span>
+          <select id="sortSelect" onchange="handleSort(this.value)" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-kmart-ink outline-none focus:border-kmart-green cursor-pointer">
+            <option value="relevance">Sort: Relevance</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="discount">Highest Discount</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Trending Quick Search Chips -->
+      <div class="flex items-center gap-2 mt-2.5 overflow-x-auto no-scrollbar">
+        <span class="text-[11px] font-bold text-slate-400 shrink-0">Trending:</span>
+        <button onclick="quickSearch('Milk')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Amul Milk</button>
+        <button onclick="quickSearch('Atta')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Aashirvaad Atta</button>
+        <button onclick="quickSearch('Paneer')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Fresh Paneer</button>
+        <button onclick="quickSearch('Chips')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Lay's Chips</button>
+        <button onclick="quickSearch('Maggi')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Maggi</button>
+        <button onclick="quickSearch('Ghee')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-kmart-green hover:text-kmart-green shrink-0 transition-colors">Cow Ghee</button>
+      </div>
+    </section>
+
+    <!-- PRODUCT GRID -->
+    <section class="mb-10">
+      <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyCatalogState" class="hidden text-center py-14 bg-white rounded-3xl border border-slate-200/80">
+        <div class="text-4xl mb-3">🔍</div>
+        <h3 class="font-display font-bold text-lg text-kmart-ink mb-1">No matching items found</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mb-4">Try clearing your filters or searching for another grocery item.</p>
+        <button onclick="resetToAll()" class="px-5 py-2.5 rounded-xl bg-kmart-green text-white text-xs sm:text-sm font-bold hover:bg-kmart-greenDark transition-colors btn-press">
+          Show All 24 Items
+        </button>
+      </div>
+    </section>
+
+    <!-- WHY BHOPAL SHOPS AT K-MART -->
+    <section class="reveal grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-10">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-kmart-greenLight text-kmart-green flex items-center justify-center text-lg shrink-0">⚡</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink">10-Min Delivery</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Dispatched immediately from our Misrod hub.</div>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">🏷️</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink">Below-MRP Prices</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Everyday supermarket savings on top brands.</div>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0">🥬</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink">Farm Fresh Daily</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Temperature-controlled dairy & veggies.</div>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-card flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">🔄</div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm text-kmart-ink">Instant Replacement</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">No-questions-asked doorstep quality guarantee.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-card">
+      <div class="grid md:grid-cols-3 gap-6 items-center">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <div class="w-8 h-8 rounded-xl bg-kmart-yellow flex items-center justify-center font-display font-bold text-kmart-green text-sm">K</div>
+            <span class="font-display font-bold text-lg text-kmart-ink">K-<span class="text-kmart-green">MART</span></span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Misrod & Hoshangabad Road, Bhopal, Madhya Pradesh • Open Daily: 7:00 AM – 11:30 PM • 100% Genuine Groceries.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 md:justify-center">
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">✓ FSSAI Certified Hub</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">✓ Cold-Chain Dairy</span>
+          <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">✓ UPI & COD</span>
+        </div>
+
+        <div class="md:text-right">
+          <button onclick="openBulkModal()" class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-kmart-ink hover:bg-slate-800 text-white text-xs font-bold transition-colors btn-press">
+            🏢 Society / Bulk Order Request
+          </button>
+          <div class="text-[11px] text-slate-400 mt-2">© 2026 K-Mart Express Bhopal. All rights reserved.</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       FLOATING STICKY BOTTOM CART PILL
+  ========================================================= -->
+  <div id="floatingCartBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md translate-y-28 opacity-0 pointer-events-none transition-all duration-300 ease-out">
+    <button onclick="openCartDrawer()" class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-kmart-green hover:bg-kmart-greenDark text-white shadow-floating btn-press">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-display font-bold text-sm" id="floatingCartCount">0</div>
+        <div class="text-left leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-base" id="floatingCartTotal">₹0</span>
+            <span id="floatingCartSavings" class="px-1.5 py-0.5 rounded bg-kmart-yellow text-kmart-ink text-[10px] font-extrabold">Save ₹0</span>
+          </div>
+          <div class="text-[11px] text-emerald-100 font-medium">⚡ <span id="floatingEta">10 mins</span> • Tap to checkout</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 font-extrabold text-sm">
+        <span>View Cart</span>
+        <span>→</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       SLIDE-OVER CART & CHECKOUT DRAWER
+  ========================================================= -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div onclick="closeCartDrawer()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+
+    <!-- Drawer Panel -->
+    <div class="drawer-panel absolute top-0 right-0 h-full w-full max-w-md bg-[#F4F6FB] shadow-2xl flex flex-col">
+      <!-- Drawer Header -->
+      <div class="bg-white px-4 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-display font-bold text-lg text-kmart-ink leading-tight">My Cart</h2>
+          <p class="text-[11px] font-semibold text-kmart-green">⚡ <span id="drawerEtaText">Delivery in 10 minutes</span></p>
+        </div>
+        <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold btn-press">✕</button>
+      </div>
+
+      <!-- Free Delivery Progress Bar -->
+      <div id="freeDeliveryBanner" class="bg-white px-4 py-2.5 border-b border-slate-200 shrink-0">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span id="freeDeliveryText" class="text-slate-700">Add ₹199 more for FREE Express Delivery</span>
+          <span id="freeDeliveryPct" class="text-kmart-green">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+          <div id="freeDeliveryBar" class="h-full bg-kmart-green rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Scrollable Cart Body -->
+      <div id="cartDrawerBody" class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+        <!-- Empty Cart State -->
+        <div id="emptyCartView" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200/80 px-4">
+          <div class="text-5xl mb-3">🛒</div>
+          <h3 class="font-display font-bold text-lg text-kmart-ink mb-1">Your cart is empty</h3>
+          <p class="text-xs text-slate-500 mb-5">Add fresh groceries and get them delivered in 10 minutes.</p>
+          <button onclick="closeCartDrawer(); applyQuickFilter('bestseller')" class="px-5 py-2.5 rounded-xl bg-kmart-green text-white text-xs font-extrabold hover:bg-kmart-greenDark btn-press">
+            Browse Best Sellers
+          </button>
+        </div>
+
+        <!-- Populated Cart Content -->
+        <div id="filledCartView" class="space-y-3.5">
+          <!-- Total Savings Strip -->
+          <div id="cartSavingsBanner" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold">
+            <span>🎉 Your total savings on this order</span>
+            <span id="cartTotalSavingsAmount" class="font-display font-bold text-sm">₹0</span>
+          </div>
+
+          <!-- Cart Items List -->
+          <div id="cartItemsList" class="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
+            <!-- JS renders items here -->
+          </div>
+
+          <!-- Before You Checkout (Upsell Strip) -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink mb-2.5">Before you checkout ✨</div>
+            <div id="upsellStrip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              <!-- JS renders upsell items -->
+            </div>
+          </div>
+
+          <!-- Promo Code Section -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink mb-2">Coupons & Offers</div>
+            <div class="flex gap-2 mb-2.5">
+              <input id="couponInput" type="text" placeholder="Enter code (e.g. KMART10)" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold uppercase outline-none focus:bg-white focus:border-kmart-green" />
+              <button onclick="applyCouponFromInput()" class="px-4 py-2 rounded-xl bg-kmart-ink text-white text-xs font-bold hover:bg-slate-800 btn-press">Apply</button>
+            </div>
+            <div id="appliedCouponBadge" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold mb-2">
+              <span id="appliedCouponText">KMART10 applied!</span>
+              <button onclick="removeCoupon()" class="text-rose-600 hover:underline font-extrabold">Remove</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="applyCoupon('KMART10')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 hover:bg-amber-100 btn-press">KMART10 (10% OFF)</button>
+              <button onclick="applyCoupon('FIRST50')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 hover:bg-amber-100 btn-press">FIRST50 (₹50 OFF ≥₹399)</button>
+              <button onclick="applyCoupon('FREEDEL')" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 hover:bg-amber-100 btn-press">FREEDEL (Free Delivery)</button>
+            </div>
+          </div>
+
+          <!-- Fulfillment Toggle -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink mb-2">Fulfillment Mode</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setFulfillment('delivery')" id="fulfill-delivery" class="py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-xs font-extrabold text-center transition-all btn-press">
+                ⚡ 10-Min Delivery
+              </button>
+              <button onclick="setFulfillment('pickup')" id="fulfill-pickup" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold text-center transition-all btn-press">
+                🏪 Store Pickup (5m)
+              </button>
+            </div>
+          </div>
+
+          <!-- Delivery Partner Tip -->
+          <div id="tipSection" class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <div class="text-xs font-extrabold text-kmart-ink">Tip your delivery partner</div>
+              <span class="text-[10px] font-bold text-kmart-green">100% goes to partner</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-2.5">Your kindness means a lot to our Bhopal riders!</p>
+            <div class="grid grid-cols-4 gap-2">
+              <button onclick="toggleTip(10)" id="tip-10" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹10</button>
+              <button onclick="toggleTip(20)" id="tip-20" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹20</button>
+              <button onclick="toggleTip(30)" id="tip-30" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹30</button>
+              <button onclick="toggleTip(50)" id="tip-50" class="tip-btn py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 hover:border-kmart-green transition-all btn-press">₹50</button>
+            </div>
+            <div id="tipThanksMsg" class="hidden mt-2 text-[11px] font-bold text-kmart-green">💚 Thank you for adding a tip for your rider!</div>
+          </div>
+
+          <!-- Delivery Instructions -->
+          <div id="instructionsSection" class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-kmart-ink mb-2">Delivery Instructions</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="toggleInstruction('Avoid calling')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">📵 Avoid calling</button>
+              <button onclick="toggleInstruction('Leave at door')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">🚪 Leave at door</button>
+              <button onclick="toggleInstruction('Leave with security')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">🛡️ Leave with security</button>
+              <button onclick="toggleInstruction('Do not ring bell')" class="instr-chip px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-600 transition-all btn-press">🔕 Do not ring bell</button>
+            </div>
+          </div>
+
+          <!-- Blinkit-Style Bill Details Breakdown -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-2 text-xs">
+            <div class="font-extrabold text-kmart-ink text-sm mb-1">Bill Details</div>
+            <div class="flex justify-between text-slate-600">
+              <span>Items total</span>
+              <span>
+                <span id="billMrp" class="line-through text-slate-400 mr-1">₹0</span>
+                <span id="billSubtotal" class="font-bold text-kmart-ink">₹0</span>
+              </span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Delivery charge</span>
+              <span id="billDelivery" class="font-bold text-kmart-green">FREE</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Handling charge</span>
+              <span id="billHandling" class="font-bold text-kmart-ink">₹4</span>
+            </div>
+            <div id="billTipRow" class="hidden flex justify-between text-slate-600">
+              <span>Delivery partner tip</span>
+              <span id="billTip" class="font-bold text-kmart-ink">₹0</span>
+            </div>
+            <div id="billCouponRow" class="hidden flex justify-between text-emerald-700 font-bold">
+              <span>Coupon discount</span>
+              <span id="billCoupon">-₹0</span>
+            </div>
+            <div class="border-t border-slate-100 pt-2 flex justify-between text-sm font-extrabold text-kmart-ink">
+              <span>Grand Total</span>
+              <span id="billGrandTotal" class="font-display text-base">₹0</span>
+            </div>
+          </div>
+
+          <!-- Checkout Customer Details & Payment -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-kmart-ink">Delivery & Payment Details</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="checkoutName" type="text" placeholder="Your Name *" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+              <input id="checkoutPhone" type="tel" placeholder="10-Digit Phone *" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+            </div>
+            <input id="checkoutAddress" type="text" placeholder="Flat / House No. & Area *" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+
+            <div class="pt-1">
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5">Payment Method</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setPaymentMode('UPI — GPay / PhonePe')" id="pay-upi" class="pay-btn py-2 px-1.5 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-[11px] font-extrabold text-center btn-press">UPI</button>
+                <button onclick="setPaymentMode('Cash on Delivery')" id="pay-cod" class="pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold text-center btn-press">Cash</button>
+                <button onclick="setPaymentMode('Card on Delivery')" id="pay-card" class="pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold text-center btn-press">Card</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Drawer Footer CTA -->
+      <div id="cartDrawerFooter" class="bg-white p-3.5 border-t border-slate-200 shrink-0">
+        <button onclick="placeOrder()" class="w-full py-3.5 px-4 rounded-2xl bg-kmart-green hover:bg-kmart-greenDark text-white font-extrabold text-sm flex items-center justify-between shadow-md transition-all btn-press">
+          <div class="text-left leading-tight">
+            <div id="placeOrderTotal" class="font-display font-bold text-base">₹0</div>
+            <div class="text-[10px] text-emerald-100 font-semibold uppercase">Total Payable</div>
+          </div>
+          <div class="flex items-center gap-1.5 text-sm">
+            <span>Place Order</span>
+            <span>→</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LOCATION & ADDRESS MODAL
+  ========================================================= -->
+  <div id="locationModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeLocationModal()" class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
+    <div class="modal-card relative bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden z-10">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg text-kmart-ink">Select Delivery Location</h3>
+          <p class="text-xs text-slate-500">Choose your Bhopal locality for exact ETA</p>
+        </div>
+        <button onclick="closeLocationModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="space-y-2" id="bhopalAreaList">
+          <!-- Populated by JS -->
+        </div>
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Custom Flat / Society / Landmark</label>
+          <div class="flex gap-2">
+            <input id="customAddressInput" type="text" placeholder="e.g. Flat 402, Sage Milestone, Misrod" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+            <button onclick="saveCustomLocation()" class="px-4 py-2.5 rounded-xl bg-kmart-green text-white text-xs font-extrabold hover:bg-kmart-greenDark btn-press">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PRODUCT QUICK-VIEW MODAL
+  ========================================================= -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeProductModal()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <div id="productModalContent" class="modal-card relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[90vh] overflow-y-auto">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LIVE ANIMATED ORDER TRACKING MODAL
+  ========================================================= -->
+  <div id="trackingModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div onclick="closeTrackingModal()" class="absolute inset-0 bg-slate-900/65 backdrop-blur-xs"></div>
+    <div class="modal-card relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[92vh] flex flex-col">
+      <!-- Tracking Header -->
+      <div class="bg-gradient-to-r from-[#0B2E13] to-[#0C831F] text-white p-5 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <span id="trackOrderId" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-extrabold tracking-wider">#KM-0000</span>
+          <button onclick="closeTrackingModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">✕</button>
+        </div>
+        <div class="flex items-end justify-between">
+          <div>
+            <div id="trackStageTitle" class="font-display font-bold text-xl sm:text-2xl">Order Confirmed!</div>
+            <div id="trackStageSub" class="text-xs text-emerald-100 mt-0.5">K-Mart Misrod Hub has received your order</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase font-bold text-kmart-yellow tracking-wider">Arriving in</div>
+            <div id="trackCountdown" class="font-display font-bold text-2xl text-kmart-yellow">09:59</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Tracking Body -->
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Animated Route Progress with Moving Delivery Scooter SVG -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+          <div class="relative pt-7 pb-2">
+            <!-- Scooter SVG positioned dynamically -->
+            <div id="trackScooter" class="absolute top-0 -translate-x-1/2 transition-all duration-1000 ease-in-out" style="left: 10%">
+              <div class="scooter-bob flex flex-col items-center">
+                <svg width="32" height="32" class="w-8 h-8 drop-shadow-sm shrink-0" viewBox="0 0 40 40" fill="none">
+                  <rect x="6" y="13" width="11" height="9" rx="2" fill="#F8CB46" stroke="#1C1C1C" stroke-width="1.6"/>
+                  <path d="M17 22H28L31 15H25" stroke="#0C831F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="28" r="4" fill="#1C1C1C"/>
+                  <circle cx="29" cy="28" r="4" fill="#1C1C1C"/>
+                  <path d="M25 11H29L31 15" stroke="#1C1C1C" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Track Line -->
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+              <div id="trackProgressBar" class="h-full bg-kmart-green rounded-full transition-all duration-1000 ease-in-out" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <!-- 4 Live Stage Labels -->
+          <div class="grid grid-cols-4 gap-1 text-center mt-2">
+            <div id="stage-dot-0" class="text-[10px] font-extrabold text-kmart-green">Confirmed</div>
+            <div id="stage-dot-1" class="text-[10px] font-semibold text-slate-400">Packing</div>
+            <div id="stage-dot-2" class="text-[10px] font-semibold text-slate-400">On the Way</div>
+            <div id="stage-dot-3" class="text-[10px] font-semibold text-slate-400">At Doorstep</div>
+          </div>
+        </div>
+
+        <!-- Delivery Partner Card -->
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-kmart-yellow/30 border-2 border-kmart-yellow flex items-center justify-center text-xl">🛵</div>
+            <div>
+              <div class="font-bold text-sm text-kmart-ink">Rohan Verma <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">4.9★</span></div>
+              <div class="text-[11px] text-slate-500">Vaccinated & Verified • K-Mart Express Rider</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">MP04-EX</span>
+        </div>
+
+        <!-- Order Receipt Summary -->
+        <div id="trackReceiptBox" class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <button onclick="closeTrackingModal()" class="w-full py-3 rounded-xl bg-kmart-ink text-white text-xs font-extrabold hover:bg-slate-800 btn-press">
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MY ORDERS HISTORY MODAL
+  ========================================================= -->
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeOrdersModal()" class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
+    <div class="modal-card relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[88vh] flex flex-col">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-display font-bold text-lg text-kmart-ink">My Orders</h3>
+          <p class="text-xs text-slate-500">Track active deliveries or reorder in 1 tap</p>
+        </div>
+        <button onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="ordersListContainer" class="p-4 overflow-y-auto space-y-3 bg-[#F4F6FB] flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SOCIETY / BULK ORDER MODAL
+  ========================================================= -->
+  <div id="bulkModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeBulkModal()" class="absolute inset-0 bg-slate-900/55 backdrop-blur-xs"></div>
+    <div class="modal-card relative bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden z-10">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg text-kmart-ink">Society & Bulk Orders</h3>
+          <p class="text-xs text-slate-500">Special wholesale rates for Bhopal societies & events</p>
+        </div>
+        <button onclick="closeBulkModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <form id="bulkForm" onsubmit="submitBulkRequest(event)" class="p-5 space-y-3">
+        <input id="bulkName" required type="text" placeholder="Your Name / Society Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+        <input id="bulkPhone" required type="tel" placeholder="Phone Number *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green" />
+        <textarea id="bulkNotes" required rows="3" placeholder="Items & approximate quantity (e.g. 20x Atta 5kg, 50x Cold Drinks)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-kmart-green"></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl bg-kmart-green hover:bg-kmart-greenDark text-white text-xs font-extrabold btn-press">Submit Bulk Request</button>
+      </form>
+      <div id="bulkSuccessView" class="hidden p-6 text-center">
+        <div class="text-4xl mb-2">✅</div>
+        <h4 class="font-display font-bold text-lg text-kmart-ink mb-1">Request Received!</h4>
+        <p class="text-xs text-slate-500 mb-4">Our K-Mart Bhopal wholesale manager will call you within 30 minutes with custom pricing.</p>
+        <button onclick="closeBulkModal()" class="px-5 py-2.5 rounded-xl bg-kmart-ink text-white text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+  ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. CATALOG & CONFIGURATION DATA
+    // ---------------------------------------------------------
+    const BHOPAL_AREAS = [
+      { area: 'Misrod, Hoshangabad Rd, Bhopal', eta: '10 minutes', mins: 10 },
+      { area: 'Bawadiya Kalan, Bhopal', eta: '9 minutes', mins: 9 },
+      { area: 'MP Nagar Zone 2, Bhopal', eta: '11 minutes', mins: 11 },
+      { area: 'Arera Colony, E-7, Bhopal', eta: '12 minutes', mins: 12 },
+      { area: 'Kolar Road, Bhopal', eta: '14 minutes', mins: 14 }
+    ];
+
+    const CATEGORIES = [
+      { id: 'All', label: 'All Items', icon: '🛍️' },
+      { id: 'Dairy, Bread & Eggs', label: 'Dairy & Bread', icon: '🥛' },
+      { id: 'Fruits & Veggies', label: 'Fruits & Veg', icon: '🥬' },
+      { id: 'Atta, Rice & Dal', label: 'Atta, Rice & Dal', icon: '🌾' },
+      { id: 'Munchies & Chips', label: 'Munchies', icon: '🍿' },
+      { id: 'Cold Drinks & Juices', label: 'Cold Drinks', icon: '🥤' },
+      { id: 'Instant & Breakfast', label: 'Instant Food', icon: '🍜' },
+      { id: 'Masala, Oil & Ghee', label: 'Oil & Ghee', icon: '🫙' },
+      { id: 'Home & Personal Care', label: 'Home Care', icon: '🧼' }
+    ];
+
+    const PRODUCTS = [
+      {
+        id: 'p1', name: 'Amul Taaza Toned Fresh Milk', category: 'Dairy, Bread & Eggs',
+        img: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80',
+        emoji: '🥛', veg: true, bestseller: true, shelfLife: '2 Days',
+        desc: 'Pasteurized, farm-fresh toned milk delivered chilled from our Misrod cold-chain hub.',
+        variants: [{ label: '500 ml', mrp: 28, price: 27 }, { label: '1 L', mrp: 56, price: 54 }]
+      },
+      {
+        id: 'p2', name: 'Amul Malai Fresh Paneer', category: 'Dairy, Bread & Eggs',
+        img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80',
+        emoji: '🧀', veg: true, bestseller: true, shelfLife: '5 Days',
+        desc: 'Soft, creamy, high-protein fresh malai paneer ideal for curries and tikka.',
+        variants: [{ label: '200 g', mrp: 95, price: 86 }, { label: '400 g', mrp: 185, price: 165 }]
+      },
+      {
+        id: 'p3', name: 'Harvest Gold 100% Whole Wheat Brown Bread', category: 'Dairy, Bread & Eggs',
+        img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍞', veg: true, bestseller: false, shelfLife: '4 Days',
+        desc: 'Freshly baked soft brown bread rich in dietary fiber for healthy breakfasts.',
+        variants: [{ label: '400 g', mrp: 55, price: 48 }]
+      },
+      {
+        id: 'p4', name: 'Amul Pasteurised Salted Butter', category: 'Dairy, Bread & Eggs',
+        img: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=400&q=80',
+        emoji: '🧈', veg: true, bestseller: true, shelfLife: '6 Months',
+        desc: 'Utterly butterly delicious salted table butter for parathas, toast, and baking.',
+        variants: [{ label: '100 g', mrp: 60, price: 56 }, { label: '500 g', mrp: 285, price: 265 }]
+      },
+      {
+        id: 'p5', name: 'Fresh Shimla Royal Apples', category: 'Fruits & Veggies',
+        img: 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍎', veg: true, bestseller: true, shelfLife: '5 Days',
+        desc: 'Crisp, naturally sweet handpicked Shimla apples sorted daily for premium quality.',
+        variants: [{ label: '500 g', mrp: 115, price: 89 }, { label: '1 kg', mrp: 220, price: 169 }]
+      },
+      {
+        id: 'p6', name: 'Organic Hybrid Red Tomatoes', category: 'Fruits & Veggies',
+        img: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍅', veg: true, bestseller: true, shelfLife: '4 Days',
+        desc: 'Farm-fresh, juicy red tomatoes perfect for daily Indian gravies and salads.',
+        variants: [{ label: '500 g', mrp: 35, price: 24 }, { label: '1 kg', mrp: 68, price: 45 }]
+      },
+      {
+        id: 'p7', name: 'Fresh Coriander & Green Chilli Combo', category: 'Fruits & Veggies',
+        img: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=80',
+        emoji: '🌿', veg: true, bestseller: false, shelfLife: '3 Days',
+        desc: 'Aromatic fresh dhaniya bunch paired with spicy green chillies.',
+        variants: [{ label: '1 Pack', mrp: 25, price: 18 }]
+      },
+      {
+        id: 'p8', name: 'Aashirvaad Shudh Chakki Whole Wheat Atta', category: 'Atta, Rice & Dal',
+        img: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=400&q=80',
+        emoji: '🌾', veg: true, bestseller: true, shelfLife: '3 Months',
+        desc: '100% MP Sharbati wheat chakki atta for soft, fluffy rotis that stay fresh longer.',
+        variants: [{ label: '5 kg', mrp: 265, price: 219 }, { label: '10 kg', mrp: 510, price: 419 }]
+      },
+      {
+        id: 'p9', name: 'India Gate Classic Basmati Rice', category: 'Atta, Rice & Dal',
+        img: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍚', veg: true, bestseller: true, shelfLife: '12 Months',
+        desc: 'Extra-long aged aromatic basmati grains ideal for biryani and pulao.',
+        variants: [{ label: '1 kg', mrp: 225, price: 179 }, { label: '5 kg', mrp: 1090, price: 849 }]
+      },
+      {
+        id: 'p10', name: 'Tata Sampann Unpolished Toor Dal', category: 'Atta, Rice & Dal',
+        img: 'https://images.unsplash.com/photo-1585996654173-71514d0c7a5c?auto=format&fit=crop&w=400&q=80',
+        emoji: '🫘', veg: true, bestseller: false, shelfLife: '9 Months',
+        desc: 'High-protein unpolished arhar dal that retains natural goodness and rich taste.',
+        variants: [{ label: '1 kg', mrp: 210, price: 168 }]
+      },
+      {
+        id: 'p11', name: 'Fortune Kachi Ghani Cold-Pressed Mustard Oil', category: 'Masala, Oil & Ghee',
+        img: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80',
+        emoji: '🫙', veg: true, bestseller: true, shelfLife: '12 Months',
+        desc: 'Pure, pungent cold-pressed mustard oil for authentic Indian tadka and pickles.',
+        variants: [{ label: '1 L', mrp: 175, price: 139 }]
+      },
+      {
+        id: 'p12', name: 'Amul Pure Cow Ghee', category: 'Masala, Oil & Ghee',
+        img: 'https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍯', veg: true, bestseller: true, shelfLife: '9 Months',
+        desc: 'Granular, aromatic pure cow ghee made from fresh cream.',
+        variants: [{ label: '500 ml', mrp: 350, price: 315 }, { label: '1 L', mrp: 685, price: 610 }]
+      },
+      {
+        id: 'p13', name: "Lay's Classic Salted Potato Chips", category: 'Munchies & Chips',
+        img: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?auto=format&fit=crop&w=400&q=80',
+        emoji: '🥔', veg: true, bestseller: true, shelfLife: '4 Months',
+        desc: 'Crispy, golden farm-grown potato chips lightly seasoned with classic salt.',
+        variants: [{ label: '50 g', mrp: 20, price: 20 }, { label: '90 g Party Pack', mrp: 50, price: 42 }]
+      },
+      {
+        id: 'p14', name: 'Kurkure Masala Munch Crunchy Snacks', category: 'Munchies & Chips',
+        img: 'https://images.unsplash.com/photo-1621447504864-d8686e12698c?auto=format&fit=crop&w=400&q=80',
+        emoji: '🌶️', veg: true, bestseller: false, shelfLife: '4 Months',
+        desc: 'Chatpata spicy Indian masala puffs for tea-time and late-night cravings.',
+        variants: [{ label: '82 g', mrp: 20, price: 19 }]
+      },
+      {
+        id: 'p15', name: 'Cadbury Dairy Milk Silk Chocolate', category: 'Munchies & Chips',
+        img: 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍫', veg: true, bestseller: true, shelfLife: '9 Months',
+        desc: 'Smooth, creamy, melt-in-mouth milk chocolate bar.',
+        variants: [{ label: '60 g', mrp: 85, price: 76 }, { label: '150 g', mrp: 195, price: 169 }]
+      },
+      {
+        id: 'p16', name: 'Britannia Good Day Cashew Cookies', category: 'Munchies & Chips',
+        img: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍪', veg: true, bestseller: false, shelfLife: '6 Months',
+        desc: 'Buttery, crunchy cookies loaded with roasted cashew bits.',
+        variants: [{ label: '200 g', mrp: 50, price: 39 }]
+      },
+      {
+        id: 'p17', name: 'Coca-Cola Original Taste Soft Drink', category: 'Cold Drinks & Juices',
+        img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80',
+        emoji: '🥤', veg: true, bestseller: true, shelfLife: '6 Months',
+        desc: 'Delivered ice-cold for instant refreshment.',
+        variants: [{ label: '750 ml', mrp: 45, price: 40 }, { label: '2.25 L', mrp: 100, price: 85 }]
+      },
+      {
+        id: 'p18', name: 'Real Fruit Power Mixed Fruit Juice', category: 'Cold Drinks & Juices',
+        img: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=400&q=80',
+        emoji: '🧃', veg: true, bestseller: false, shelfLife: '6 Months',
+        desc: 'Goodness of 9 nutritious fruits with zero added preservatives.',
+        variants: [{ label: '1 L', mrp: 130, price: 99 }]
+      },
+      {
+        id: 'p19', name: 'Maggi 2-Minute Masala Noodles (4-Pack)', category: 'Instant & Breakfast',
+        img: 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍜', veg: true, bestseller: true, shelfLife: '9 Months',
+        desc: 'India’s favorite masala noodles ready in 2 minutes.',
+        variants: [{ label: '280 g (4-Pack)', mrp: 60, price: 56 }, { label: '560 g (8-Pack)', mrp: 118, price: 105 }]
+      },
+      {
+        id: 'p20', name: 'Nescafé Classic Instant Coffee Jar', category: 'Instant & Breakfast',
+        img: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=400&q=80',
+        emoji: '☕', veg: true, bestseller: true, shelfLife: '18 Months',
+        desc: '100% pure roasted coffee beans for bold hot or cold coffee.',
+        variants: [{ label: '45 g Jar', mrp: 185, price: 159 }, { label: '90 g Jar', mrp: 350, price: 289 }]
+      },
+      {
+        id: 'p21', name: 'Tata Tea Gold Assam Leaf', category: 'Instant & Breakfast',
+        img: 'https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?auto=format&fit=crop&w=400&q=80',
+        emoji: '🫖', veg: true, bestseller: false, shelfLife: '12 Months',
+        desc: 'Rich Assam CTC blended with 15% gently rolled long leaves for irresistible aroma.',
+        variants: [{ label: '500 g', mrp: 310, price: 245 }]
+      },
+      {
+        id: 'p22', name: 'Vim Lemon Liquid Dishwash Gel', category: 'Home & Personal Care',
+        img: 'https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=400&q=80',
+        emoji: '🍋', veg: true, bestseller: false, shelfLife: '24 Months',
+        desc: 'Power of 100 lemons that removes tough grease without scratching utensils.',
+        variants: [{ label: '750 ml', mrp: 199, price: 155 }]
+      },
+      {
+        id: 'p23', name: 'Surf Excel Easy Wash Detergent Powder', category: 'Home & Personal Care',
+        img: 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=400&q=80',
+        emoji: '🧺', veg: true, bestseller: true, shelfLife: '24 Months',
+        desc: 'Removes tough stains effortlessly with superfine power.',
+        variants: [{ label: '1.5 kg', mrp: 230, price: 179 }]
+      },
+      {
+        id: 'p24', name: 'Dettol Original Germ Protection Soap (Pack of 4)', category: 'Home & Personal Care',
+        img: 'https://images.unsplash.com/photo-1600857062241-98e5dba7f214?auto=format&fit=crop&w=400&q=80',
+        emoji: '🧼', veg: true, bestseller: false, shelfLife: '24 Months',
+        desc: 'Trusted everyday protection with classic pine fragrance.',
+        variants: [{ label: '4 x 125 g', mrp: 240, price: 189 }]
+      }
+    ];
+
+    const UPSELL_ITEMS = [
+      { id: 'u1', name: 'Fresh Coriander', pack: '1 Bunch', mrp: 20, price: 15, emoji: '🌿' },
+      { id: 'u2', name: 'Amul Kool Kesar', pack: '180 ml', mrp: 30, price: 25, emoji: '🥛' },
+      { id: 'u3', name: 'Classic Salted Chips', pack: '50 g', mrp: 20, price: 20, emoji: '🥔' },
+      { id: 'u4', name: 'Cadbury Perk', pack: '13 g', mrp: 10, price: 10, emoji: '🍫' },
+      { id: 'u5', name: 'Eco Carry Bag', pack: '1 Pc', mrp: 10, price: 5, emoji: '🛍️' }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. APPLICATION STATE (PERSISTED IN LOCALSTORAGE)
+    // ---------------------------------------------------------
+    let state = {
+      cart: JSON.parse(localStorage.getItem('kmart_cart') || '[]'),
+      wishlist: JSON.parse(localStorage.getItem('kmart_wishlist') || '[]'),
+      location: JSON.parse(localStorage.getItem('kmart_location') || JSON.stringify(BHOPAL_AREAS[0])),
+      orders: JSON.parse(localStorage.getItem('kmart_orders') || '[]'),
+      selectedVariants: {}, // productId -> variantIndex
+      activeCategory: 'All',
+      searchQuery: '',
+      activeFilters: new Set(),
+      sortBy: 'relevance',
+      coupon: null,
+      tip: 0,
+      instructions: new Set(),
+      fulfillment: 'delivery', // 'delivery' | 'pickup'
+      paymentMode: 'UPI — GPay / PhonePe'
+    };
+
+    let trackingInterval = null;
+    let countdownInterval = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem('kmart_cart', JSON.stringify(state.cart));
+        localStorage.setItem('kmart_wishlist', JSON.stringify(state.wishlist));
+        localStorage.setItem('kmart_location', JSON.stringify(state.location));
+        localStorage.setItem('kmart_orders', JSON.stringify(state.orders));
+      } catch (e) {
+        console.warn('Storage save skipped:', e);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3. HELPERS & PRODUCT LOOKUP
+    // ---------------------------------------------------------
+    function getProductInfo(id, variantIdx = 0) {
+      const prod = PRODUCTS.find(p => p.id === id);
+      if (prod) {
+        const v = prod.variants[variantIdx] || prod.variants[0];
+        return { id: prod.id, name: prod.name, pack: v.label, mrp: v.mrp, price: v.price, img: prod.img, emoji: prod.emoji, variantIdx };
+      }
+      const upsell = UPSELL_ITEMS.find(u => u.id === id);
+      if (upsell) {
+        return { id: upsell.id, name: upsell.name, pack: upsell.pack, mrp: upsell.mrp, price: upsell.price, img: null, emoji: upsell.emoji, variantIdx: 0 };
+      }
+      return null;
+    }
+
+    function getDiscountPct(mrp, price) {
+      if (!mrp || mrp <= price) return 0;
+      return Math.round(((mrp - price) / mrp) * 100);
+    }
+
+    function getCartItem(id, variantIdx = 0) {
+      return state.cart.find(c => c.id === id && c.variantIdx === variantIdx);
+    }
+
+    function calculateTotals() {
+      let mrpTotal = 0;
+      let subtotal = 0;
+      let itemCount = 0;
+
+      state.cart.forEach(item => {
+        const info = getProductInfo(item.id, item.variantIdx);
+        if (info) {
+          mrpTotal += info.mrp * item.qty;
+          subtotal += info.price * item.qty;
+          itemCount += item.qty;
+        }
+      });
+
+      const productSavings = Math.max(0, mrpTotal - subtotal);
+      const freeDelThreshold = 199;
+      let deliveryFee = 0;
+
+      if (state.fulfillment === 'delivery' && itemCount > 0) {
+        if (subtotal >= freeDelThreshold || state.coupon === 'FREEDEL') {
+          deliveryFee = 0;
+        } else {
+          deliveryFee = 25;
+        }
+      }
+
+      const handlingFee = itemCount > 0 ? 4 : 0;
+
+      let couponDiscount = 0;
+      if (state.coupon === 'KMART10') {
+        couponDiscount = Math.round(subtotal * 0.10);
+      } else if (state.coupon === 'FIRST50') {
+        if (subtotal >= 399) {
+          couponDiscount = 50;
+        } else {
+          state.coupon = null;
+        }
+      }
+
+      const tip = state.fulfillment === 'delivery' ? state.tip : 0;
+      const grandTotal = Math.max(0, subtotal + deliveryFee + handlingFee + tip - couponDiscount);
+      const totalSavings = productSavings + couponDiscount + (deliveryFee === 0 && state.fulfillment === 'delivery' && itemCount > 0 ? 25 : 0);
+
+      return { mrpTotal, subtotal, itemCount, productSavings, deliveryFee, handlingFee, couponDiscount, tip, grandTotal, totalSavings, freeDelThreshold };
+    }
+
+    // ---------------------------------------------------------
+    // 4. TOAST NOTIFICATIONS & FLY-TO-CART ANIMATION
+    // ---------------------------------------------------------
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : 'bg-kmart-ink';
+      toast.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 pointer-events-auto transform translate-x-6 opacity-0 transition-all duration-300`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '⚡'}</span><span>${msg}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-x-6', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-x-6', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function triggerFlyToCart(sourceEl) {
+      if (!sourceEl) return;
+      const targetEl = document.getElementById('headerCartBtn');
+      if (!targetEl) return;
+
+      const sRect = sourceEl.getBoundingClientRect();
+      const tRect = targetEl.getBoundingClientRect();
+
+      const particle = document.createElement('div');
+      particle.className = 'fly-particle';
+      particle.textContent = '+1';
+      particle.style.left = `${sRect.left + sRect.width / 2 - 13}px`;
+      particle.style.top = `${sRect.top + sRect.height / 2 - 13}px`;
+      document.body.appendChild(particle);
+
+      const dx = (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2);
+      const dy = (tRect.top + tRect.height / 2) - (sRect.top + sRect.height / 2);
+
+      requestAnimationFrame(() => {
+        particle.style.transform = `translate(${dx}px, ${dy}px) scale(0.35)`;
+        particle.style.opacity = '0.2';
+      });
+
+      setTimeout(() => {
+        particle.remove();
+        targetEl.classList.remove('cart-bounce');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('cart-bounce');
+      }, 600);
+    }
+
+    // ---------------------------------------------------------
+    // 5. CART ACTIONS
+    // ---------------------------------------------------------
+    function addToCart(id, variantIdx = 0, sourceEl = null) {
+      const existing = getCartItem(id, variantIdx);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id, variantIdx, qty: 1 });
+      }
+      saveState();
+      if (sourceEl) triggerFlyToCart(sourceEl);
+      renderProducts();
+      renderCartUI();
+    }
+
+    function updateCartQty(id, variantIdx, delta) {
+      const idx = state.cart.findIndex(c => c.id === id && c.variantIdx === variantIdx);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      saveState();
+      renderProducts();
+      renderCartUI();
+    }
+
+    function toggleWishlist(id, e) {
+      if (e) e.stopPropagation();
+      const idx = state.wishlist.indexOf(id);
+      if (idx > -1) {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from Saved items');
+      } else {
+        state.wishlist.push(id);
+        showToast('Saved to Wishlist ♥');
+      }
+      saveState();
+      updateWishlistBadge();
+      renderProducts();
+    }
+
+    function selectVariant(productId, variantIdx, e) {
+      if (e) e.stopPropagation();
+      state.selectedVariants[productId] = Number(variantIdx);
+      renderProducts();
+    }
+
+    // ---------------------------------------------------------
+    // 6. RENDERING: CATEGORIES & PRODUCTS
+    // ---------------------------------------------------------
+    function renderCategories() {
+      const strip = document.getElementById('categoryStrip');
+      strip.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat.id;
+        return `
+          <button onclick="selectCategory('${cat.id}')" class="flex flex-col items-center justify-center min-w-[82px] sm:min-w-[96px] p-2.5 rounded-2xl border transition-all btn-press ${
+            active
+              ? 'bg-kmart-green text-white border-kmart-green shadow-md scale-[1.02]'
+              : 'bg-white text-kmart-ink border-slate-200/80 hover:border-kmart-green/60 shadow-card'
+          }">
+            <span class="text-xl sm:text-2xl mb-1">${cat.icon}</span>
+            <span class="text-[11px] font-bold text-center leading-tight">${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredProducts() {
+      let list = PRODUCTS.filter(p => {
+        if (state.activeCategory !== 'All' && p.category !== state.activeCategory) return false;
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          if (!p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return false;
+        }
+        const vIdx = state.selectedVariants[p.id] || 0;
+        const v = p.variants[vIdx] || p.variants[0];
+        const disc = getDiscountPct(v.mrp, v.price);
+
+        if (state.activeFilters.has('under99') && v.price >= 100) return false;
+        if (state.activeFilters.has('bestseller') && !p.bestseller) return false;
+        if (state.activeFilters.has('discount20') && disc < 20) return false;
+        if (state.activeFilters.has('saved') && !state.wishlist.includes(p.id)) return false;
+        return true;
+      });
+
+      if (state.sortBy === 'price-asc') {
+        list.sort((a, b) => a.variants[state.selectedVariants[a.id] || 0].price - b.variants[state.selectedVariants[b.id] || 0].price);
+      } else if (state.sortBy === 'price-desc') {
+        list.sort((a, b) => b.variants[state.selectedVariants[b.id] || 0].price - a.variants[state.selectedVariants[a.id] || 0].price);
+      } else if (state.sortBy === 'discount') {
+        list.sort((a, b) => {
+          const va = a.variants[state.selectedVariants[a.id] || 0];
+          const vb = b.variants[state.selectedVariants[b.id] || 0];
+          return getDiscountPct(vb.mrp, vb.price) - getDiscountPct(va.mrp, va.price);
+        });
+      }
+      return list;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyCatalogState');
+      const countLabel = document.getElementById('productCountLabel');
+      const list = getFilteredProducts();
+
+      countLabel.textContent = `Showing ${list.length} ${list.length === 1 ? 'item' : 'items'}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = list.map(p => {
+        const vIdx = state.selectedVariants[p.id] || 0;
+        const v = p.variants[vIdx] || p.variants[0];
+        const disc = getDiscountPct(v.mrp, v.price);
+        const cartItem = getCartItem(p.id, vIdx);
+        const isSaved = state.wishlist.includes(p.id);
+
+        return `
+          <div class="group bg-white rounded-2xl border border-slate-200/80 p-2.5 sm:p-3 flex flex-col justify-between shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-300 relative">
+            <!-- Discount Ribbon -->
+            ${disc > 0 ? `<div class="absolute top-2.5 left-2.5 z-10 px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-xs">${disc}% OFF</div>` : ''}
+
+            <!-- Wishlist Heart -->
+            <button onclick="toggleWishlist('${p.id}', event)" class="absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-white/90 backdrop-blur-xs shadow-xs flex items-center justify-center transition-transform active:scale-90 ${isSaved ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}">
+              <svg width="16" height="16" class="w-4 h-4 shrink-0" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </button>
+
+            <!-- Product Image (Click for Quick View) -->
+            <div onclick="openProductModal('${p.id}')" class="cursor-pointer">
+              <div class="relative aspect-square rounded-xl bg-slate-50 overflow-hidden mb-2.5 flex items-center justify-center">
+                <img
+                  src="${p.img}"
+                  alt="${p.name}"
+                  loading="lazy"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="hidden w-full h-full flex items-center justify-center text-5xl bg-slate-100">${p.emoji}</div>
+              </div>
+
+              <!-- ETA + Veg Dot -->
+              <div class="flex items-center justify-between mb-1">
+                <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 text-[9px] font-extrabold text-slate-700 uppercase">
+                  ⚡ ${state.location.mins || 10} MINS
+                </span>
+                <span class="w-3.5 h-3.5 rounded-xs border border-kmart-green flex items-center justify-center" title="Vegetarian">
+                  <span class="w-1.5 h-1.5 rounded-full bg-kmart-green"></span>
+                </span>
+              </div>
+
+              <!-- Title -->
+              <h3 class="font-bold text-xs sm:text-[13px] text-kmart-ink line-clamp-2 min-h-[34px] leading-snug mb-1.5 group-hover:text-kmart-green transition-colors">
+                ${p.name}
+              </h3>
+            </div>
+
+            <!-- Variant Selector -->
+            <div class="mb-2.5">
+              ${p.variants.length > 1 ? `
+                <select onchange="selectVariant('${p.id}', this.value, event)" class="w-full text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 outline-none focus:border-kmart-green cursor-pointer">
+                  ${p.variants.map((vr, i) => `<option value="${i}" ${i === vIdx ? 'selected' : ''}>${vr.label} — ₹${vr.price}</option>`).join('')}
+                </select>
+              ` : `<div class="text-[11px] font-semibold text-slate-500 py-1">${v.label}</div>`}
+            </div>
+
+            <!-- Price + ADD / Stepper -->
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+              <div class="leading-tight">
+                <div class="font-display font-bold text-sm sm:text-base text-kmart-ink">₹${v.price}</div>
+                ${v.mrp > v.price ? `<div class="text-[10px] text-slate-400 line-through font-semibold">₹${v.mrp}</div>` : ''}
+              </div>
+
+              ${cartItem ? `
+                <div class="flex items-center bg-kmart-green text-white rounded-xl overflow-hidden shadow-xs h-8">
+                  <button onclick="updateCartQty('${p.id}', ${vIdx}, -1)" class="w-7 h-full font-extrabold hover:bg-kmart-greenDark transition-colors btn-press">−</button>
+                  <span class="px-2 text-xs font-extrabold">${cartItem.qty}</span>
+                  <button onclick="updateCartQty('${p.id}', ${vIdx}, 1)" class="w-7 h-full font-extrabold hover:bg-kmart-greenDark transition-colors btn-press">+</button>
+                </div>
+              ` : `
+                <button onclick="addToCart('${p.id}', ${vIdx}, this)" class="px-3.5 h-8 rounded-xl border-2 border-kmart-green bg-kmart-greenLight hover:bg-kmart-green text-kmart-green hover:text-white text-xs font-extrabold transition-all btn-press">
+                  ADD
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 7. RENDERING: CART UI, HEADER BADGES & FLOATING BAR
+    // ---------------------------------------------------------
+    function renderCartUI() {
+      const t = calculateTotals();
+
+      // Header Cart Button
+      const headerCartText = document.getElementById('headerCartText');
+      if (t.itemCount > 0) {
+        headerCartText.innerHTML = `
+          <div class="text-[11px] font-extrabold leading-tight">${t.itemCount} ${t.itemCount === 1 ? 'item' : 'items'}</div>
+          <div class="font-display font-bold text-xs sm:text-sm leading-tight">₹${t.grandTotal}</div>
+        `;
+      } else {
+        headerCartText.innerHTML = `<div class="text-xs sm:text-sm font-extrabold">My Cart</div>`;
+      }
+
+      // Floating Bottom Bar
+      const floatBar = document.getElementById('floatingCartBar');
+      if (t.itemCount > 0) {
+        floatBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+        document.getElementById('floatingCartCount').textContent = t.itemCount;
+        document.getElementById('floatingCartTotal').textContent = `₹${t.grandTotal}`;
+        document.getElementById('floatingCartSavings').textContent = `Save ₹${t.totalSavings}`;
+        document.getElementById('floatingEta').textContent = state.location.eta;
+      } else {
+        floatBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+      }
+
+      // Free Delivery Progress Bar
+      const pct = Math.min(100, Math.round((t.subtotal / t.freeDelThreshold) * 100));
+      const rem = Math.max(0, t.freeDelThreshold - t.subtotal);
+      document.getElementById('freeDeliveryBar').style.width = `${pct}%`;
+      document.getElementById('freeDeliveryPct').textContent = `${pct}%`;
+      const freeText = document.getElementById('freeDeliveryText');
+      if (t.itemCount === 0) {
+        freeText.textContent = `Add ₹${t.freeDelThreshold} for FREE Express Delivery`;
+        freeText.className = 'text-slate-700';
+      } else if (rem === 0 || state.coupon === 'FREEDEL') {
+        freeText.textContent = '🎉 Free Express Delivery Unlocked!';
+        freeText.className = 'text-kmart-green';
+      } else {
+        freeText.textContent = `Add ₹${rem} more for FREE Express Delivery`;
+        freeText.className = 'text-slate-700';
+      }
+
+      // Empty vs Filled Cart Views
+      const emptyView = document.getElementById('emptyCartView');
+      const filledView = document.getElementById('filledCartView');
+      const drawerFooter = document.getElementById('cartDrawerFooter');
+
+      if (t.itemCount === 0) {
+        emptyView.classList.remove('hidden');
+        filledView.classList.add('hidden');
+        drawerFooter.classList.add('hidden');
+        return;
+      }
+
+      emptyView.classList.add('hidden');
+      filledView.classList.remove('hidden');
+      drawerFooter.classList.remove('hidden');
+
+      // Savings Banner
+      document.getElementById('cartTotalSavingsAmount').textContent = `₹${t.totalSavings}`;
+
+      // Cart Items List
+      const itemsList = document.getElementById('cartItemsList');
+      itemsList.innerHTML = state.cart.map(c => {
+        const info = getProductInfo(c.id, c.variantIdx);
+        if (!info) return '';
+        return `
+          <div class="p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center shrink-0">
+                ${info.img
+                  ? `<img src="${info.img}" alt="${info.name}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover" /><span class="hidden text-xl">${info.emoji}</span>`
+                  : `<span class="text-2xl">${info.emoji}</span>`}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-kmart-ink truncate">${info.name}</div>
+                <div class="text-[11px] text-slate-500">${info.pack}</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="font-display font-bold text-xs text-kmart-ink">₹${info.price * c.qty}</span>
+                  ${info.mrp > info.price ? `<span class="text-[10px] text-slate-400 line-through">₹${info.mrp * c.qty}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center bg-kmart-green text-white rounded-xl overflow-hidden h-8 shrink-0">
+              <button onclick="updateCartQty('${c.id}', ${c.variantIdx}, -1)" class="w-7 h-full font-extrabold hover:bg-kmart-greenDark btn-press">−</button>
+              <span class="px-2 text-xs font-extrabold">${c.qty}</span>
+              <button onclick="updateCartQty('${c.id}', ${c.variantIdx}, 1)" class="w-7 h-full font-extrabold hover:bg-kmart-greenDark btn-press">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Upsell Strip
+      document.getElementById('upsellStrip').innerHTML = UPSELL_ITEMS.map(u => {
+        const inCart = getCartItem(u.id, 0);
+        return `
+          <div class="min-w-[110px] p-2 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between shrink-0">
+            <div class="text-center text-2xl mb-1">${u.emoji}</div>
+            <div class="text-[11px] font-bold text-kmart-ink leading-tight line-clamp-1">${u.name}</div>
+            <div class="text-[10px] text-slate-500 mb-1.5">${u.pack}</div>
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-xs">₹${u.price}</span>
+              <button onclick="addToCart('${u.id}', 0)" class="px-2 py-0.5 rounded-lg bg-white border border-kmart-green text-kmart-green text-[10px] font-extrabold hover:bg-kmart-green hover:text-white transition-colors btn-press">
+                ${inCart ? `+ (${inCart.qty})` : 'ADD'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Coupon Badge
+      const couponBadge = document.getElementById('appliedCouponBadge');
+      if (state.coupon) {
+        couponBadge.classList.remove('hidden');
+        document.getElementById('appliedCouponText').textContent = `✓ ${state.coupon} applied!`;
+      } else {
+        couponBadge.classList.add('hidden');
+      }
+
+      // Bill Details
+      document.getElementById('billMrp').textContent = t.mrpTotal > t.subtotal ? `₹${t.mrpTotal}` : '';
+      document.getElementById('billSubtotal').textContent = `₹${t.subtotal}`;
+      const delEl = document.getElementById('billDelivery');
+      delEl.textContent = t.deliveryFee === 0 ? 'FREE' : `₹${t.deliveryFee}`;
+      delEl.className = t.deliveryFee === 0 ? 'font-bold text-kmart-green' : 'font-bold text-kmart-ink';
+      document.getElementById('billHandling').textContent = `₹${t.handlingFee}`;
+
+      const tipRow = document.getElementById('billTipRow');
+      if (t.tip > 0) {
+        tipRow.classList.remove('hidden');
+        document.getElementById('billTip').textContent = `₹${t.tip}`;
+      } else {
+        tipRow.classList.add('hidden');
+      }
+
+      const couponRow = document.getElementById('billCouponRow');
+      if (t.couponDiscount > 0) {
+        couponRow.classList.remove('hidden');
+        document.getElementById('billCoupon').textContent = `-₹${t.couponDiscount}`;
+      } else {
+        couponRow.classList.add('hidden');
+      }
+
+      document.getElementById('billGrandTotal').textContent = `₹${t.grandTotal}`;
+      document.getElementById('placeOrderTotal').textContent = `₹${t.grandTotal}`;
+    }
+
+    // ---------------------------------------------------------
+    // 8. FILTERS, SEARCH & SORT
+    // ---------------------------------------------------------
+    function selectCategory(catId) {
+      state.activeCategory = catId;
+      renderCategories();
+      renderProducts();
+    }
+
+    function selectCategoryAndScroll(catId) {
+      selectCategory(catId);
+      scrollToCatalog();
+    }
+
+    function scrollToCatalog() {
+      document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val.trim();
+      const dInput = document.getElementById('desktopSearchInput');
+      const mInput = document.getElementById('mobileSearchInput');
+      if (dInput.value !== val) dInput.value = val;
+      if (mInput.value !== val) mInput.value = val;
+
+      document.getElementById('desktopPlaceholder').classList.toggle('hidden', val.length > 0);
+      document.getElementById('mobilePlaceholder').classList.toggle('hidden', val.length > 0);
+      document.getElementById('desktopClearSearch').classList.toggle('hidden', val.length === 0);
+      document.getElementById('mobileClearSearch').classList.toggle('hidden', val.length === 0);
+
+      renderProducts();
+    }
+
+    function clearSearch() {
+      handleSearch('');
+    }
+
+    function quickSearch(term) {
+      handleSearch(term);
+      scrollToCatalog();
+    }
+
+    function toggleQuickFilter(filterId) {
+      if (state.activeFilters.has(filterId)) {
+        state.activeFilters.delete(filterId);
+      } else {
+        state.activeFilters.add(filterId);
+      }
+      updateFilterPillsUI();
+      renderProducts();
+    }
+
+    function applyQuickFilter(filterId) {
+      state.activeFilters.clear();
+      state.activeFilters.add(filterId);
+      updateFilterPillsUI();
+      renderProducts();
+      scrollToCatalog();
+    }
+
+    function toggleSavedFilter() {
+      toggleQuickFilter('saved');
+      scrollToCatalog();
+    }
+
+    function updateFilterPillsUI() {
+      ['under99', 'bestseller', 'discount20', 'saved'].forEach(f => {
+        const el = document.getElementById(`filter-${f}`);
+        if (!el) return;
+        if (state.activeFilters.has(f)) {
+          el.classList.add('bg-kmart-green', 'text-white', 'border-kmart-green');
+          el.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        } else {
+          el.classList.remove('bg-kmart-green', 'text-white', 'border-kmart-green');
+          el.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        }
+      });
+    }
+
+    function handleSort(val) {
+      state.sortBy = val;
+      renderProducts();
+    }
+
+    function resetToAll() {
+      state.activeCategory = 'All';
+      state.activeFilters.clear();
+      state.sortBy = 'relevance';
+      document.getElementById('sortSelect').value = 'relevance';
+      clearSearch();
+      updateFilterPillsUI();
+      renderCategories();
+      renderProducts();
+    }
+
+    // ---------------------------------------------------------
+    // 9. CART DRAWER CONTROLS (COUPONS, TIPS, FULFILLMENT)
+    // ---------------------------------------------------------
+    function openCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => drawer.classList.add('drawer-open'));
+      document.getElementById('checkoutAddress').value = state.location.area;
+      renderCartUI();
+    }
+
+    function closeCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.remove('drawer-open');
+      setTimeout(() => drawer.classList.add('hidden'), 320);
+    }
+
+    function applyCouponFromInput() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (!code) return;
+      applyCoupon(code);
+    }
+
+    function applyCoupon(code) {
+      const t = calculateTotals();
+      if (code === 'KMART10' || code === 'FREEDEL') {
+        state.coupon = code;
+        document.getElementById('couponInput').value = '';
+        showToast(`Coupon ${code} applied!`);
+      } else if (code === 'FIRST50') {
+        if (t.subtotal < 399) {
+          showToast('Add ₹' + (399 - t.subtotal) + ' more to use FIRST50', 'error');
+          return;
+        }
+        state.coupon = code;
+        document.getElementById('couponInput').value = '';
+        showToast('₹50 OFF applied with FIRST50!');
+      } else {
+        showToast('Invalid coupon code. Try KMART10', 'error');
+        return;
+      }
+      renderCartUI();
+    }
+
+    function removeCoupon() {
+      state.coupon = null;
+      showToast('Coupon removed');
+      renderCartUI();
+    }
+
+    function toggleTip(amount) {
+      state.tip = state.tip === amount ? 0 : amount;
+      [10, 20, 30, 50].forEach(val => {
+        const btn = document.getElementById(`tip-${val}`);
+        if (state.tip === val) {
+          btn.classList.add('border-kmart-green', 'bg-kmart-greenLight', 'text-kmart-green');
+          btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+        } else {
+          btn.classList.remove('border-kmart-green', 'bg-kmart-greenLight', 'text-kmart-green');
+          btn.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+        }
+      });
+      document.getElementById('tipThanksMsg').classList.toggle('hidden', state.tip === 0);
+      renderCartUI();
+    }
+
+    function toggleInstruction(text) {
+      if (state.instructions.has(text)) {
+        state.instructions.delete(text);
+      } else {
+        state.instructions.add(text);
+      }
+      document.querySelectorAll('.instr-chip').forEach(btn => {
+        const active = state.instructions.has(btn.textContent.replace(/^[^\w]+/, '').trim());
+        btn.classList.toggle('border-kmart-green', active);
+        btn.classList.toggle('bg-kmart-greenLight', active);
+        btn.classList.toggle('text-kmart-green', active);
+      });
+    }
+
+    function setFulfillment(mode) {
+      state.fulfillment = mode;
+      const dBtn = document.getElementById('fulfill-delivery');
+      const pBtn = document.getElementById('fulfill-pickup');
+      const isDel = mode === 'delivery';
+
+      dBtn.className = isDel
+        ? 'py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-xs font-extrabold text-center transition-all btn-press'
+        : 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold text-center transition-all btn-press';
+
+      pBtn.className = !isDel
+        ? 'py-2.5 px-3 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-xs font-extrabold text-center transition-all btn-press'
+        : 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-bold text-center transition-all btn-press';
+
+      document.getElementById('tipSection').classList.toggle('hidden', !isDel);
+      document.getElementById('instructionsSection').classList.toggle('hidden', !isDel);
+      document.getElementById('drawerEtaText').textContent = isDel ? `Delivery in ${state.location.eta}` : 'Ready for Pickup in 5 mins at Misrod Hub';
+      renderCartUI();
+    }
+
+    function setPaymentMode(mode) {
+      state.paymentMode = mode;
+      const map = { 'UPI — GPay / PhonePe': 'pay-upi', 'Cash on Delivery': 'pay-cod', 'Card on Delivery': 'pay-card' };
+      Object.entries(map).forEach(([label, id]) => {
+        const el = document.getElementById(id);
+        const active = label === mode;
+        el.className = active
+          ? 'pay-btn py-2 px-1.5 rounded-xl border-2 border-kmart-green bg-kmart-greenLight text-kmart-green text-[11px] font-extrabold text-center btn-press'
+          : 'pay-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[11px] font-bold text-center btn-press';
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 10. PLACE ORDER, CONFETTI & LIVE TRACKING
+    // ---------------------------------------------------------
+    function placeOrder() {
+      const name = document.getElementById('checkoutName').value.trim();
+      const phone = document.getElementById('checkoutPhone').value.trim();
+      const address = document.getElementById('checkoutAddress').value.trim();
+
+      if (!name || phone.length < 10 || !address) {
+        showToast('Please enter your Name, 10-digit Phone & Address', 'error');
+        return;
+      }
+
+      const totals = calculateTotals();
+      const orderId = `#KM-${Math.floor(1000 + Math.random() * 9000)}`;
+      const itemsSnapshot = state.cart.map(c => {
+        const info = getProductInfo(c.id, c.variantIdx);
+        return { ...info, qty: c.qty };
+      });
+
+      const newOrder = {
+        id: orderId,
+        date: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        customer: { name, phone, address },
+        fulfillment: state.fulfillment,
+        paymentMode: state.paymentMode,
+        instructions: Array.from(state.instructions),
+        items: itemsSnapshot,
+        totals,
+        etaMins: state.fulfillment === 'pickup' ? 5 : (state.location.mins || 10)
+      };
+
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      state.coupon = null;
+      state.tip = 0;
+      saveState();
+
+      closeCartDrawer();
+      renderProducts();
+      renderCartUI();
+      updateOrdersBadge();
+
+      fireConfetti();
+      openTrackingModal(newOrder);
+    }
+
+    function openTrackingModal(order) {
+      const modal = document.getElementById('trackingModal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => modal.classList.add('modal-open'));
+
+      document.getElementById('trackOrderId').textContent = order.id;
+
+      // Render Receipt
+      document.getElementById('trackReceiptBox').innerHTML = `
+        <div class="flex justify-between font-bold text-kmart-ink pb-1.5 border-b border-slate-200">
+          <span>${order.items.length} Items • ${order.paymentMode}</span>
+          <span class="text-kmart-green">Saved ₹${order.totals.totalSavings}</span>
+        </div>
+        <div class="space-y-1 max-h-28 overflow-y-auto">
+          ${order.items.map(i => `<div class="flex justify-between text-slate-600"><span>${i.qty}× ${i.name} (${i.pack})</span><span class="font-bold text-kmart-ink">₹${i.price * i.qty}</span></div>`).join('')}
+        </div>
+        <div class="pt-1.5 border-t border-slate-200 flex justify-between font-extrabold text-sm text-kmart-ink">
+          <span>Grand Total</span>
+          <span>₹${order.totals.grandTotal}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 pt-1">📍 ${order.customer.address}</div>
+      `;
+
+      // Live Countdown Timer
+      clearInterval(countdownInterval);
+      let secs = order.etaMins * 60 - 1;
+      const updateTimer = () => {
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        document.getElementById('trackCountdown').textContent = `${m}:${s}`;
+        if (secs > 0) secs--;
+      };
+      updateTimer();
+      countdownInterval = setInterval(updateTimer, 1000);
+
+      // Animated 4-Stage Scooter Progression
+      const stages = [
+        { pct: 12, title: 'Order Confirmed!', sub: 'K-Mart Misrod Hub has received your order' },
+        { pct: 40, title: 'Packing Your Groceries', sub: 'Quality-checking fresh dairy & veggies' },
+        { pct: 74, title: 'Rohan is On the Way!', sub: 'Zooming through Hoshangabad Road to you' },
+        { pct: 95, title: 'Arriving at Doorstep!', sub: 'Please keep your phone handy — almost there' }
+      ];
+
+      let step = 0;
+      const applyStage = (idx) => {
+        const st = stages[idx];
+        document.getElementById('trackStageTitle').textContent = st.title;
+        document.getElementById('trackStageSub').textContent = st.sub;
+        document.getElementById('trackProgressBar').style.width = `${st.pct}%`;
+        document.getElementById('trackScooter').style.left = `${st.pct}%`;
+
+        for (let i = 0; i < 4; i++) {
+          const dot = document.getElementById(`stage-dot-${i}`);
+          dot.className = i <= idx ? 'text-[10px] font-extrabold text-kmart-green' : 'text-[10px] font-semibold text-slate-400';
+        }
+      };
+
+      clearInterval(trackingInterval);
+      applyStage(0);
+      trackingInterval = setInterval(() => {
+        step = (step + 1) % 4;
+        applyStage(step);
+      }, 3500);
+    }
+
+    function closeTrackingModal() {
+      clearInterval(trackingInterval);
+      clearInterval(countdownInterval);
+      const modal = document.getElementById('trackingModal');
+      modal.classList.remove('modal-open');
+      setTimeout(() => modal.classList.add('hidden'), 260);
+    }
+
+    // ---------------------------------------------------------
+    // 11. LOCATION, PRODUCT QUICK-VIEW, ORDERS & BULK MODALS
+    // ---------------------------------------------------------
+    function renderLocationUI() {
+      document.getElementById('headerEta').textContent = state.location.eta;
+      document.getElementById('headerLocation').textContent = state.location.area;
+      document.getElementById('drawerEtaText').textContent = `Delivery in ${state.location.eta}`;
+      document.getElementById('floatingEta').textContent = state.location.eta;
+    }
+
+    function openLocationModal() {
+      const modal = document.getElementById('locationModal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => modal.classList.add('modal-open'));
+
+      document.getElementById('bhopalAreaList').innerHTML = BHOPAL_AREAS.map((loc, idx) => {
+        const active = state.location.area === loc.area;
+        return `
+          <button onclick="selectBhopalArea(${idx})" class="w-full flex items-center justify-between p-3 rounded-2xl border text-left transition-all btn-press ${
+            active ? 'border-kmart-green bg-kmart-greenLight' : 'border-slate-200 hover:border-kmart-green/60 bg-slate-50'
+          }">
+            <div>
+              <div class="font-bold text-xs sm:text-sm text-kmart-ink">${loc.area}</div>
+              <div class="text-[11px] font-semibold text-kmart-green">⚡ Delivery in ${loc.eta}</div>
+            </div>
+            ${active ? '<span class="text-kmart-green font-extrabold text-sm">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBhopalArea(idx) {
+      state.location = BHOPAL_AREAS[idx];
+      saveState();
+      renderLocationUI();
+      renderProducts();
+      closeLocationModal();
+      showToast(`Location updated: ${state.location.eta} delivery`);
+    }
+
+    function saveCustomLocation() {
+      const val = document.getElementById('customAddressInput').value.trim();
+      if (!val) return;
+      state.location = { area: val, eta: '12 minutes', mins: 12 };
+      saveState();
+      renderLocationUI();
+      renderProducts();
+      closeLocationModal();
+      showToast('Custom Bhopal address saved!');
+    }
+
+    function closeLocationModal() {
+      const modal = document.getElementById('locationModal');
+      modal.classList.remove('modal-open');
+      setTimeout(() => modal.classList.add('hidden'), 250);
+    }
+
+    function openProductModal(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const vIdx = state.selectedVariants[p.id] || 0;
+      const v = p.variants[vIdx] || p.variants[0];
+      const disc = getDiscountPct(v.mrp, v.price);
+      const cartItem = getCartItem(p.id, vIdx);
+
+      document.getElementById('productModalContent').innerHTML = `
+        <div class="relative">
+          <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 shadow-md flex items-center justify-center text-slate-700 font-bold">✕</button>
+          <div class="h-56 sm:h-64 bg-slate-100 flex items-center justify-center overflow-hidden">
+            <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover" />
+            <div class="hidden text-7xl">${p.emoji}</div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2 py-0.5 rounded bg-kmart-greenLight text-kmart-green text-[10px] font-extrabold">⚡ ${state.location.eta}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">Shelf Life: ${p.shelfLife}</span>
+              ${disc > 0 ? `<span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-extrabold">${disc}% OFF</span>` : ''}
+            </div>
+            <h3 class="font-display font-bold text-xl text-kmart-ink mb-1">${p.name}</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">${p.desc}</p>
+
+            ${p.variants.length > 1 ? `
+              <div class="mb-4">
+                <div class="text-xs font-bold text-slate-600 mb-1.5">Select Pack Size</div>
+                <div class="flex gap-2">
+                  ${p.variants.map((vr, i) => `
+                    <button onclick="selectVariant('${p.id}', ${i}); openProductModal('${p.id}')" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ${
+                      i === vIdx ? 'border-kmart-green bg-kmart-greenLight text-kmart-green' : 'border-slate-200 bg-slate-50 text-slate-700'
+                    }">
+                      ${vr.label} • ₹${vr.price}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+              <div>
+                <div class="font-display font-bold text-2xl text-kmart-ink">₹${v.price} <span class="text-xs font-semibold text-slate-400 line-through">${v.mrp > v.price ? '₹' + v.mrp : ''}</span></div>
+                <div class="text-[10px] text-slate-400">Inclusive of all taxes</div>
+              </div>
+              <button onclick="addToCart('${p.id}', ${vIdx}, this); openProductModal('${p.id}')" class="px-6 py-3 rounded-xl bg-kmart-green hover:bg-kmart-greenDark text-white text-xs font-extrabold shadow-md btn-press">
+                ${cartItem ? `Added (${cartItem.qty}) • Add +1` : 'Add to Cart'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('productModal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => modal.classList.add('modal-open'));
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('productModal');
+      modal.classList.remove('modal-open');
+      setTimeout(() => modal.classList.add('hidden'), 250);
+    }
+
+    function openOrdersModal() {
+      const modal = document.getElementById('ordersModal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => modal.classList.add('modal-open'));
+
+      const container = document.getElementById('ordersListContainer');
+      if (state.orders.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-white rounded-2xl border border-slate-200/80">
+            <div class="text-4xl mb-2">📦</div>
+            <div class="font-bold text-sm text-kmart-ink">No orders yet</div>
+            <p class="text-xs text-slate-500 mt-1">Place your first 10-minute order to see live tracking here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.orders.map((ord, idx) => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-display font-bold text-sm text-kmart-ink">${ord.id}</span>
+              <span class="ml-2 text-[11px] text-slate-400 font-semibold">${ord.date}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">₹${ord.totals.grandTotal}</span>
+          </div>
+          <div class="text-xs text-slate-600 line-clamp-2">
+            ${ord.items.map(i => `${i.qty}× ${i.name}`).join(', ')}
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+            <button onclick="closeOrdersModal(); openTrackingModal(state.orders[${idx}])" class="flex-1 py-2 rounded-xl bg-kmart-greenLight text-kmart-green text-xs font-extrabold hover:bg-kmart-green hover:text-white transition-colors btn-press">
+              🛵 Track Live
+            </button>
+            <button onclick="reorderItems(${idx})" class="flex-1 py-2 rounded-xl bg-kmart-ink text-white text-xs font-extrabold hover:bg-slate-800 transition-colors btn-press">
+              ↻ Reorder All
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function reorderItems(orderIdx) {
+      const ord = state.orders[orderIdx];
+      if (!ord) return;
+      ord.items.forEach(item => {
+        const existing = getCartItem(item.id, item.variantIdx || 0);
+        if (existing) existing.qty += item.qty;
+        else state.cart.push({ id: item.id, variantIdx: item.variantIdx || 0, qty: item.qty });
+      });
+      saveState();
+      renderProducts();
+      renderCartUI();
+      closeOrdersModal();
+      openCartDrawer();
+      showToast('All items added to your cart!');
+    }
+
+    function closeOrdersModal() {
+      const modal = document.getElementById('ordersModal');
+      modal.classList.remove('modal-open');
+      setTimeout(() => modal.classList.add('hidden'), 250);
+    }
+
+    function openBulkModal() {
+      document.getElementById('bulkForm').classList.remove('hidden');
+      document.getElementById('bulkSuccessView').classList.add('hidden');
+      const modal = document.getElementById('bulkModal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => modal.classList.add('modal-open'));
+    }
+
+    function closeBulkModal() {
+      const modal = document.getElementById('bulkModal');
+      modal.classList.remove('modal-open');
+      setTimeout(() => modal.classList.add('hidden'), 250);
+    }
+
+    function submitBulkRequest(e) {
+      e.preventDefault();
+      document.getElementById('bulkForm').classList.add('hidden');
+      document.getElementById('bulkSuccessView').classList.remove('hidden');
+      e.target.reset();
+    }
+
+    function updateWishlistBadge() {
+      const badge = document.getElementById('wishlistCountBadge');
+      badge.textContent = state.wishlist.length;
+      badge.classList.toggle('hidden', state.wishlist.length === 0);
+    }
+
+    function updateOrdersBadge() {
+      const badge = document.getElementById('ordersCountBadge');
+      badge.textContent = state.orders.length;
+      badge.classList.toggle('hidden', state.orders.length === 0);
+    }
+
+    // ---------------------------------------------------------
+    // 12. CANVAS CONFETTI CELEBRATION
+    // ---------------------------------------------------------
+    function fireConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F8CB46', '#0C831F', '#10B981', '#3B82F6', '#F43F5E'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 120) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    // ---------------------------------------------------------
+    // 13. SCROLL REVEAL & INITIALIZATION
+    // ---------------------------------------------------------
+    function initScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLocationUI();
+      renderCategories();
+      renderProducts();
+      renderCartUI();
+      updateWishlistBadge();
+      updateOrdersBadge();
+      initScrollReveal();
+    });
+  </script>
+</body>
+</html>
